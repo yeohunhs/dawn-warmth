@@ -8,667 +8,782 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <!-- Google Fonts (Pretendard / Noto Sans KR) -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --bg-base: #090e1a;
-      --bg-card: #111827;
-      --bg-card-inner: #0d1424;
-      --border-subtle: #1e293b;
-      --accent-amber: #f59e0b;
-      --accent-indigo: #6366f1;
+      --bg-base: #0c0e12;
+      --bg-card: #14171f;
+      --bg-well: #0f1218;
     }
     body {
       font-family: 'Noto Sans KR', sans-serif;
       background-color: var(--bg-base);
       color: #f1f5f9;
+      letter-spacing: -0.01em;
     }
     .font-mono-code {
       font-family: 'JetBrains Mono', monospace;
     }
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
     }
     ::-webkit-scrollbar-track {
-      background: #0d1424;
+      background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 3px;
+      background: #2a303c;
+      border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
-    }
-    .mirror-view {
-      transform: scaleX(-1);
+      background: #3f4756;
     }
     @keyframes pulseSoft {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.55; }
+      50% { opacity: 0.5; }
     }
     .animate-pulse-soft {
       animation: pulseSoft 2s infinite;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/25 selection:text-emerald-200">
 
   <!-- =====================================================================
-       [상단 헤더 영역] 프로젝트 정보, API 키 관리(localStorage), 윤리/보안 배지
+       [슬림 상단 네비게이션 + 상시 윤리/프라이버시 배너]
        ===================================================================== -->
-  <header class="bg-[#0d1424] border-b border-slate-800 lg:sticky lg:top-0 z-30 shadow-lg">
-    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-col gap-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500/20 to-indigo-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 font-bold text-lg shadow-inner">
-            🌙
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-base md:text-lg font-bold tracking-tight text-white">
-                새벽의 온기 (Dawn Warmth) : 1인가구·대학생 야간 가면 증후군 정서 케어 AI
-              </h1>
-              <span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                Picard Affective Loop (인식·표현·반응)
-              </span>
-              <span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                Late Fusion · 468 Landmarks · 6 Emotions
-              </span>
-            </div>
-            <p class="text-xs text-slate-400 mt-0.5">
-              한신대학교 감성컴퓨팅 기말과제 (담당: 오석희 교수) · 무표정 기준선 보정, Russell 2D 정서 좌표 및 표정-발화 불일치 분석
-            </p>
-          </div>
+  <header class="bg-[#0c0e12]/95 backdrop-blur-md border-b border-white/[0.06] md:sticky md:top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 브랜드 & 페르소나 타이틀 -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-400/20 to-emerald-400/15 border border-amber-300/25 flex items-center justify-center text-lg shrink-0">
+          🌙
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-950/70 text-emerald-300 border border-emerald-700/50" title="브라우저 클라이언트 메모리 내에서만 MediaPipe 추론이 실행됩니다.">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            On-Device Vision: 얼굴 영상 서버 전송·저장 안 함
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-950/60 text-amber-200 border border-amber-700/50">
-            ⚠️ 면책 안내: 본 서비스는 정서 보조 도구이며 전문 의료·심리상담을 대체하지 않습니다
-          </span>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base font-bold text-white tracking-tight">새벽의 온기</h1>
+            <span class="text-xs text-slate-400 font-medium">Dawn Warmth</span>
+            <span class="hidden xl:inline-block px-2 py-0.5 text-[10px] font-medium rounded-full bg-amber-400/10 text-amber-300 border border-amber-300/25">
+              Picard Affective Loop · Late Fusion
+            </span>
+          </div>
+          <p class="text-[11px] text-amber-200/85 font-medium mt-0.5">
+            1인가구·대학생 야간 가면 증후군 정서 케어 AI <span class="hidden sm:inline text-slate-500">· 한신대 감성컴퓨팅</span>
+          </p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-        <div class="flex flex-wrap items-center gap-2">
-          <label for="apiKeyInput" class="text-xs font-semibold text-slate-300 flex items-center gap-1">
-            🔑 Gemini API 키:
-          </label>
-          <input
-            id="apiKeyInput"
-            type="password"
-            placeholder="AIza... (브라우저 localStorage에만 안전 저장)"
-            class="w-60 sm:w-72 px-3 py-1.5 text-xs bg-slate-900 border border-slate-700 rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400"
-          />
+      <!-- 상단 2개 탭 네비게이션 (실시간 화면 vs 리포트 분리) -->
+      <nav class="order-3 md:order-2 w-full md:w-auto flex items-center justify-center bg-[#14171f] p-1 rounded-2xl border border-white/[0.07]" aria-label="메인 탭">
+        <button
+          type="button"
+          data-tab="care"
+          class="main-tab-btn flex-1 md:flex-none px-5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 transition cursor-pointer"
+        >
+          💬 실시간 정서 케어
+        </button>
+        <button
+          type="button"
+          data-tab="report"
+          class="main-tab-btn flex-1 md:flex-none px-5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 border border-transparent transition cursor-pointer"
+        >
+          📑 세션 리포트
+        </button>
+      </nav>
+
+      <!-- 우측 상태 요약 & 설정 버튼 -->
+      <div class="order-2 md:order-3 flex items-center gap-2">
+        <button
+          id="openSettingsBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#14171f] hover:bg-[#1b202b] border border-white/[0.08] text-xs font-medium text-slate-200 transition cursor-pointer"
+        >
+          <span id="headerApiDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="headerApiLabel" class="hidden sm:inline">오프라인 모드</span>
+          <span class="text-slate-400">⚙️ 설정</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 상시 노출 생체 데이터 프라이버시 & 윤리적 면책 안내 바 -->
+    <div class="bg-[#090b0f] border-t border-white/[0.05]">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span class="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          On-Device Vision: 얼굴 영상 서버 전송·저장 안 함 (브라우저 메모리 내 실시간 연산)
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-amber-200/90 font-medium">
+          ⚠️ 면책 안내: 본 서비스는 정서 보조 도구이며 전문 의료·심리상담을 대체하지 않습니다.
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       [설정 및 과제 정보 모달] API 키 · CSV 다운로드 · 개인정보/면책 안내
+       ===================================================================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#14171f] border border-white/[0.1] rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-white">환경 설정 및 프로젝트 정보</h2>
+          <p class="text-xs text-slate-400 mt-0.5">한신대학교 감성컴퓨팅 기말과제 (담당: 오석희 교수)</p>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="w-8 h-8 rounded-full bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Gemini API 키 설정 -->
+      <div class="bg-[#0f1218] border border-white/[0.06] rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <label for="apiKeyInput" class="text-xs font-semibold text-slate-200">🔑 Gemini API 키 (선택 사항)</label>
+          <span id="apiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/[0.05] text-slate-300">
+            <span id="apiStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="apiStatusText">오프라인 예비 응답 모드</span>
+          </span>
+        </div>
+        <input
+          id="apiKeyInput"
+          type="password"
+          placeholder="AIza... (브라우저 localStorage에만 저장)"
+          class="w-full px-3.5 py-2 text-xs bg-[#14171f] border border-white/[0.08] rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+        />
+        <div class="flex items-center gap-2">
           <button
             id="saveApiKeyBtn"
             type="button"
-            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer"
+            class="flex-1 py-2 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
           >
             저장 및 연결 확인
           </button>
           <button
             id="clearApiKeyBtn"
             type="button"
-            class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
-            title="저장된 API 키 삭제"
+            class="px-3.5 py-2 text-xs font-medium rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 transition cursor-pointer"
           >
             초기화
           </button>
-          <span id="apiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
-            <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="apiStatusText">오프라인 예비 응답 모드 (API 키 입력 대기)</span>
-          </span>
         </div>
+      </div>
 
-        <div class="flex items-center gap-2">
+      <!-- 데이터 로그 & 윤리 안내 -->
+      <div class="space-y-2.5 text-xs text-slate-400">
+        <div class="flex items-center justify-between bg-[#0f1218] border border-white/[0.06] rounded-2xl p-3.5">
+          <div>
+            <div class="font-semibold text-slate-200">정서 추론 로그 내보내기</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">세션 중 기록된 Valence·Arousal 및 불일치 이력</div>
+          </div>
           <button
             id="downloadCsvBtn"
             type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-700/50 transition cursor-pointer"
+            class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-white/[0.07] hover:bg-white/[0.12] text-emerald-300 transition cursor-pointer"
           >
-            📥 CSV 로그 저장
+            📥 CSV 저장
           </button>
+        </div>
+
+        <div class="bg-[#0f1218] border border-white/[0.06] rounded-2xl p-3.5 space-y-1.5 leading-relaxed text-[11px]">
+          <p class="text-emerald-300 font-medium">● On-Device Vision: 얼굴 영상은 서버로 전송·저장되지 않습니다.</p>
+          <p class="text-amber-200/80">● 면책 안내: 본 서비스는 정서 보조 도구이며 전문 의료·심리상담을 대체하지 않습니다.</p>
+          <p class="text-slate-500">● Picard Affective Loop · Late Fusion · 468 Landmarks · Head-Pose Stabilized</p>
         </div>
       </div>
     </div>
-  </header>
+  </div>
 
   <!-- =====================================================================
-       [메인 대시보드 그리드] 고정형 2단 그리드
+       [메인 컨테이너] 2개 탭 뷰 전환
        ===================================================================== -->
-  <main class="max-w-[1900px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+  <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 flex-1">
 
-    <!-- ======================= 좌측 컬럼 (6칸): 모듈 1, 2, 3 ======================= -->
-    <div class="lg:col-span-6 flex flex-col gap-4">
+    <!-- *******************************************************************
+         [TAB 1: 실시간 정서 케어]
+         좌측: 모듈 1(표정 인식 + 각도 보정) + 모듈 2(6종 확률·Blendshape) + 모듈 3(Russell 2D 좌표)
+         우측: 모듈 4(AI 공감 챗봇 + 하단 리포트 바로가기 바) + 모듈 5(마음 전환 루틴)
+         ******************************************************************* -->
+    <div id="tab-care" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- [모듈 1] 실시간 안면 인식 & 468 랜드마크 매핑 -->
-      <section class="bg-[#111827] border border-slate-800 rounded-2xl p-4 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            <h2 class="text-sm font-bold text-white">1. 실시간 안면 인식 및 468 랜드마크 매핑</h2>
-            <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">MediaPipe 경량 모델</span>
-          </div>
+      <!-- ======================= 좌측 컬럼 (6칸): 모듈 1, 2, 3 ======================= -->
+      <div class="lg:col-span-6 flex flex-col gap-6">
 
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button
-              id="calibrateBtn"
-              type="button"
-              class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition cursor-pointer"
-              title="현재 무표정 수치를 0으로 영점 보정하여 표정 오인식을 방지합니다"
-            >
-              🎯 기준선 보정
-            </button>
-            <button
-              id="webcamModeBtn"
-              type="button"
-              class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
-            >
-              📷 웹캠 시작
-            </button>
-            <button
-              id="simModeBtn"
-              type="button"
-              class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-600 text-white border border-indigo-400/50 transition cursor-pointer"
-            >
-              🖥️ 시뮬레이션
-            </button>
-          </div>
-        </div>
-
-        <div class="relative w-full aspect-video min-h-[260px] bg-[#070b14] rounded-xl border border-slate-800 overflow-hidden flex items-center justify-center">
-          <video id="webcamVideo" autoplay playsinline muted class="absolute left-0 top-0 w-px h-px opacity-0 pointer-events-none"></video>
-          <canvas id="landmarkCanvas" width="640" height="360" class="w-full h-full object-contain"></canvas>
-
-          <div class="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5">
-            <span id="visionModeTag" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-950/90 text-indigo-300 border border-indigo-500/40">
-              시뮬레이션 메쉬 활성 · 60 FPS
-            </span>
-            <span id="calibrationTag" class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-900/90 text-slate-300 border border-slate-700">
-              보정 상태: 기본값
-            </span>
-          </div>
-
-          <div class="absolute top-2.5 right-2.5">
-            <span class="px-2 py-0.5 rounded text-[11px] font-mono-code bg-slate-900/90 text-amber-300 border border-amber-500/30">
-              메쉬: 전체(468점+윤곽)
-            </span>
-          </div>
-
-        </div>
-        <div class="mt-2 bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span id="dominantEmoji" class="text-2xl">😌</span>
+        <!-- [모듈 1] 실시간 안면 인식 & 468 랜드마크 매핑 -->
+        <section class="bg-[#14171f] border border-white/[0.07] rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">DETECTED AFFECTIVE STATE</div>
-              <div id="dominantEmotionLabel" class="text-sm sm:text-base font-bold text-white">평온함</div>
+              <h2 class="text-base font-bold text-white">1. 실시간 안면 인식 및 468 랜드마크 매핑</h2>
+              <p class="text-xs text-slate-400 mt-0.5">468 랜드마크 매핑 · 고개 각도 왜곡 보정 및 무표정 영점 보정</p>
             </div>
-          </div>
-          <div class="text-right">
-            <div class="text-[10px] text-slate-400">우세 감정 확률</div>
-            <div id="dominantConfidence" class="text-base sm:text-lg font-bold font-mono-code text-amber-400">86.4%</div>
-          </div>
-        </div>
 
-        <div class="mt-3">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] text-slate-400">감정 프리셋 수동 테스트 (클릭 시 6종 감정·랜드마크·2D 좌표 즉시 전환):</span>
-          </div>
-          <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5" id="presetButtonsContainer">
-            <button type="button" data-preset="joy" class="preset-btn py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 flex flex-col items-center gap-0.5 transition cursor-pointer">
-              <span>😊</span><span>기쁨/설렘</span>
-            </button>
-            <button type="button" data-preset="sad" class="preset-btn py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 flex flex-col items-center gap-0.5 transition cursor-pointer">
-              <span>😢</span><span>슬픔/우울</span>
-            </button>
-            <button type="button" data-preset="surprise" class="preset-btn py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 flex flex-col items-center gap-0.5 transition cursor-pointer">
-              <span>😲</span><span>놀람</span>
-            </button>
-            <button type="button" data-preset="anger" class="preset-btn py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 flex flex-col items-center gap-0.5 transition cursor-pointer">
-              <span>😠</span><span>분노/스트레스</span>
-            </button>
-            <button type="button" data-preset="anxiety" class="preset-btn py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 flex flex-col items-center gap-0.5 transition cursor-pointer">
-              <span>😰</span><span>불안/긴장</span>
-            </button>
-            <button type="button" data-preset="calm" class="preset-btn py-1.5 px-2 rounded-lg bg-amber-500/20 border border-amber-400 text-xs font-semibold text-amber-200 flex flex-col items-center gap-0.5 transition cursor-pointer">
-              <span>😌</span><span>평온함</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- [모듈 2] 전체 6종 감정 실시간 확률 & Blendshape 검증 -->
-      <section class="bg-[#111827] border border-slate-800 rounded-2xl p-4 shadow-xl">
-        <div class="flex items-center justify-between mb-2.5">
-          <div>
-            <h2 class="text-sm font-bold text-white">2. 전체 6종 감정 실시간 확률 및 Blendshape 검증</h2>
-            <p class="text-[11px] text-slate-400">기쁨·슬픔·놀람·분노·불안·평온 확률 분포 및 핵심 미세표정 AU(기준선 보정 후) 수치</p>
-          </div>
-          <span class="text-[11px] font-mono-code text-indigo-300 bg-indigo-950/70 px-2 py-0.5 rounded border border-indigo-500/30">
-            6-Class Softmax
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3" id="emotionBarsGrid">
-          <div class="bg-[#0d1424] border border-slate-800/90 rounded-xl p-2.5">
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-200 font-medium">😊 기쁨/설렘</span>
-              <span id="prob-joy" class="font-mono-code font-bold text-amber-300">5%</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="bar-joy" class="h-full bg-amber-400 transition-all duration-200" style="width: 5%"></div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                id="calibrateBtn"
+                type="button"
+                class="px-2.5 py-1.5 text-xs font-medium rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-emerald-300 transition cursor-pointer"
+                title="현재 무표정과 카메라 각도를 기준으로 영점 보정합니다"
+              >
+                🎯 보정
+              </button>
+              <button
+                id="mirrorModeBtn"
+                type="button"
+                class="px-2.5 py-1.5 text-xs font-medium rounded-xl bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 transition cursor-pointer"
+                title="웹캠 화면 및 랜드마크 좌우반전(거울 모드) 전환"
+              >
+                🪞 거울 ON
+              </button>
+              <button
+                id="webcamModeBtn"
+                type="button"
+                class="px-2.5 py-1.5 text-xs font-medium rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 transition cursor-pointer"
+              >
+                📷 웹캠
+              </button>
+              <button
+                id="simModeBtn"
+                type="button"
+                class="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 transition cursor-pointer"
+              >
+                🖥️ 가상
+              </button>
             </div>
           </div>
 
-          <div class="bg-[#0d1424] border border-slate-800/90 rounded-xl p-2.5">
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-200 font-medium">😢 슬픔/우울</span>
-              <span id="prob-sad" class="font-mono-code font-bold text-sky-300">3%</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="bar-sad" class="h-full bg-sky-400 transition-all duration-200" style="width: 3%"></div>
-            </div>
-          </div>
+          <!-- 카메라 / 랜드마크 캔버스 -->
+          <div class="relative w-full aspect-video bg-[#0a0c10] rounded-2xl border border-white/[0.06] overflow-hidden flex items-center justify-center">
+            <video id="webcamVideo" autoplay playsinline muted class="hidden absolute left-0 top-0 w-px h-px opacity-0 pointer-events-none"></video>
+            <canvas id="landmarkCanvas" width="640" height="360" class="w-full h-full object-contain"></canvas>
 
-          <div class="bg-[#0d1424] border border-slate-800/90 rounded-xl p-2.5">
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-200 font-medium">😲 놀람</span>
-              <span id="prob-surprise" class="font-mono-code font-bold text-purple-300">2%</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="bar-surprise" class="h-full bg-purple-400 transition-all duration-200" style="width: 2%"></div>
-            </div>
-          </div>
-
-          <div class="bg-[#0d1424] border border-slate-800/90 rounded-xl p-2.5">
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-200 font-medium">😠 분노/스트레스</span>
-              <span id="prob-anger" class="font-mono-code font-bold text-rose-300">2%</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="bar-anger" class="h-full bg-rose-500 transition-all duration-200" style="width: 2%"></div>
-            </div>
-          </div>
-
-          <div class="bg-[#0d1424] border border-slate-800/90 rounded-xl p-2.5">
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-200 font-medium">😰 불안/긴장</span>
-              <span id="prob-anxiety" class="font-mono-code font-bold text-orange-300">2%</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="bar-anxiety" class="h-full bg-orange-400 transition-all duration-200" style="width: 2%"></div>
-            </div>
-          </div>
-
-          <div class="bg-[#0d1424] border border-slate-800/90 rounded-xl p-2.5">
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-200 font-medium">😌 평온함</span>
-              <span id="prob-calm" class="font-mono-code font-bold text-emerald-300">86%</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="bar-calm" class="h-full bg-emerald-400 transition-all duration-200" style="width: 86%"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 pt-2 border-t border-slate-800/80">
-          <div class="bg-[#0d1424] rounded-lg px-2 py-1.5 text-center border border-slate-800">
-            <div class="text-[10px] font-mono-code text-slate-400 truncate">mouthSmile</div>
-            <div id="bs-mouthSmile" class="text-xs font-mono-code font-bold text-slate-100 mt-0.5">0.08</div>
-          </div>
-          <div class="bg-[#0d1424] rounded-lg px-2 py-1.5 text-center border border-slate-800">
-            <div class="text-[10px] font-mono-code text-slate-400 truncate">mouthFrown</div>
-            <div id="bs-mouthFrown" class="text-xs font-mono-code font-bold text-slate-100 mt-0.5">0.02</div>
-          </div>
-          <div class="bg-[#0d1424] rounded-lg px-2 py-1.5 text-center border border-slate-800">
-            <div class="text-[10px] font-mono-code text-slate-400 truncate">jawOpen</div>
-            <div id="bs-jawOpen" class="text-xs font-mono-code font-bold text-slate-100 mt-0.5">0.03</div>
-          </div>
-          <div class="bg-[#0d1424] rounded-lg px-2 py-1.5 text-center border border-slate-800">
-            <div class="text-[10px] font-mono-code text-slate-400 truncate">eyeWide</div>
-            <div id="bs-eyeWide" class="text-xs font-mono-code font-bold text-slate-100 mt-0.5">0.04</div>
-          </div>
-          <div class="bg-[#0d1424] rounded-lg px-2 py-1.5 text-center border border-slate-800">
-            <div class="text-[10px] font-mono-code text-slate-400 truncate">browDown</div>
-            <div id="bs-browDown" class="text-xs font-mono-code font-bold text-slate-100 mt-0.5">0.03</div>
-          </div>
-          <div class="bg-[#0d1424] rounded-lg px-2 py-1.5 text-center border border-slate-800">
-            <div class="text-[10px] font-mono-code text-slate-400 truncate">browInnerUp</div>
-            <div id="bs-browInnerUp" class="text-xs font-mono-code font-bold text-slate-100 mt-0.5">0.05</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- [모듈 3] Russell 2D 정서 모델 (Valence-Arousal 좌표계) -->
-      <section class="bg-[#111827] border border-slate-800 rounded-2xl p-4 shadow-xl flex-1">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-sm font-bold text-white">3. Russell 2D 정서 모델 (Valence-Arousal 좌표계)</h2>
-            <p class="text-[11px] text-slate-400">4사분면 정서 공간 위 실시간 좌표 및 이동 궤적(Trail) 추적</p>
-          </div>
-          <span id="vaTopBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono-code font-semibold bg-slate-900 text-amber-300 border border-slate-700">
-            V: +0.35 | A: -0.25
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-          <div class="sm:col-span-6 flex justify-center">
-            <canvas id="russellCanvas" width="230" height="230" class="rounded-xl border border-slate-800 bg-[#0a0f1d] shadow-inner"></canvas>
-          </div>
-
-          <div class="sm:col-span-6 flex flex-col gap-3">
-            <div class="bg-[#0d1424] border border-slate-800 rounded-xl p-3">
-              <div class="text-[11px] text-slate-400 mb-0.5">현재 정서 사분면 (Quadrant)</div>
-              <div id="quadrantLabel" class="text-sm font-bold text-emerald-400">제4사분면: 평온/이완 (+V, -A)</div>
-            </div>
-
-            <div class="bg-[#0d1424] border border-slate-800 rounded-xl p-3">
-              <div class="flex justify-between items-center text-xs mb-1.5">
-                <span class="text-slate-300 font-medium">Valence (긍정 ↔ 부정)</span>
-                <span id="valenceValueText" class="font-mono-code font-bold text-sky-400">+0.35</span>
-              </div>
-              <div class="relative w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-500 z-10"></div>
-                <div id="valenceBar" class="h-full bg-sky-400 transition-all duration-200" style="width: 67.5%"></div>
-              </div>
-              <div class="flex justify-between text-[10px] font-mono-code text-slate-500 mt-1">
-                <span>-1.0 (부정)</span>
-                <span>0.0</span>
-                <span>+1.0 (긍정)</span>
-              </div>
-            </div>
-
-            <div class="bg-[#0d1424] border border-slate-800 rounded-xl p-3">
-              <div class="flex justify-between items-center text-xs mb-1.5">
-                <span class="text-slate-300 font-medium">Arousal (각성 ↔ 이완)</span>
-                <span id="arousalValueText" class="font-mono-code font-bold text-amber-400">-0.25</span>
-              </div>
-              <div class="relative w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-500 z-10"></div>
-                <div id="arousalBar" class="h-full bg-amber-400 transition-all duration-200" style="width: 37.5%"></div>
-              </div>
-              <div class="flex justify-between text-[10px] font-mono-code text-slate-500 mt-1">
-                <span>-1.0 (이완)</span>
-                <span>0.0</span>
-                <span>+1.0 (각성)</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </div>
-
-    <!-- ======================= 우측 컬럼 (6칸): 모듈 4, 5 ======================= -->
-    <div class="lg:col-span-6 flex flex-col gap-4">
-
-      <!-- [모듈 4] Late Fusion 언어-비언어 불일치 탐지 & 동적 페르소나 AI 공감 챗봇 -->
-      <section class="bg-[#111827] border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col gap-3">
-        <div id="incongruenceBanner" class="rounded-xl p-3 bg-emerald-950/35 border border-emerald-700/40 flex flex-wrap items-center justify-between gap-2 transition-colors duration-300">
-          <div class="flex items-start gap-2.5">
-            <span id="incongruenceIcon" class="text-lg mt-0.5">⚖️</span>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span id="incongruenceTitle" class="text-xs sm:text-sm font-bold text-emerald-300">
-                  언어-비언어 정서 일치 (Congruent)
-                </span>
-                <span id="incongruenceBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                  Late Fusion 정상 동기화
-                </span>
-              </div>
-              <p id="incongruenceDesc" class="text-[11px] text-slate-300 mt-0.5">
-                비언어적 표정(Valence)과 사용자 발화 텍스트의 정서 방향이 조화를 이루고 있습니다.
-              </p>
-            </div>
-          </div>
-
-          <button
-            id="incongruenceTestBtn"
-            type="button"
-            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 shadow transition cursor-pointer shrink-0"
-          >
-            ⚡ 불일치 테스트
-          </button>
-        </div>
-
-        <div class="bg-[#0d1424] border border-slate-800 rounded-xl overflow-hidden">
-          <button
-            id="togglePromptViewerBtn"
-            type="button"
-            class="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-slate-800/40 transition cursor-pointer"
-          >
-            <div class="flex items-center gap-2">
-              <span class="font-mono-code text-xs text-indigo-400">&lt;/&gt;</span>
-              <span class="text-xs font-semibold text-slate-200">실시간 System Prompt 인젝션 뷰어</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                Affective UX 투명성 원칙
+            <div class="absolute top-3 left-3 flex items-center gap-1.5">
+              <span id="visionModeTag" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/65 backdrop-blur-md text-slate-200 border border-white/[0.08]">
+                시뮬레이션 메쉬 · 60 FPS
               </span>
             </div>
-            <span id="promptViewerArrow" class="text-xs text-slate-400 font-mono-code">펼치기 ▼</span>
-          </button>
-          <div id="promptViewerPanel" class="hidden px-3 pb-3 pt-1 border-t border-slate-800/80">
-            <pre id="systemPromptPreview" class="text-[11px] font-mono-code text-emerald-300/95 bg-slate-950 p-2.5 rounded-lg border border-slate-800 overflow-x-auto whitespace-pre-wrap leading-relaxed"></pre>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div class="flex items-center gap-2">
-            <span class="text-base">🤖</span>
-            <h2 id="chatbotHeaderTitle" class="text-sm font-bold text-white">4. AI 공감 챗봇 (Gemini 4 Hydrogen 대기)</h2>
-            <span id="activePersonaBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
-              🧭 코칭형 페르소나
-            </span>
-          </div>
-          <span class="text-[11px] text-slate-400">표정 좌표·불일치 상태에 따라 AI 톤(위로/활력/코칭) 실시간 적응</span>
-        </div>
-
-        <div
-          id="chatMessagesContainer"
-          class="h-64 overflow-y-auto bg-[#0a0f1d] border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5"
-        >
-          <div class="flex items-start gap-2.5">
-            <div class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-xs font-bold text-amber-300 shrink-0 mt-0.5">
-              AI
+            <div class="absolute top-3 right-3">
+              <span id="calibrationTag" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/65 backdrop-blur-md text-slate-400 border border-white/[0.08]">
+                기본 영점
+              </span>
             </div>
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl rounded-tl-none px-3.5 py-2.5 max-w-[88%]">
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-[11px] font-semibold text-amber-300">새벽의 온기 · 코칭형 페르소나</span>
+          </div>
+
+          <!-- 우세 감정 하이라이트 + 6종 프리셋 버튼 -->
+          <div class="bg-[#0f1218] border border-white/[0.06] rounded-2xl px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-amber-400/10 border border-amber-300/20 flex items-center justify-center text-2xl">
+                <span id="dominantEmoji">😌</span>
               </div>
-              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                늦은 밤까지 오늘 하루도 애쓰셨어요. 혼자 방에서 <strong>"괜찮아, 버틸 만해"</strong>라며 속마음을 누르고 계시진 않나요? 지금 느끼는 감정을 편하게 들려주시면, 표정과 말의 온도를 함께 살펴드릴게요.
-              </p>
+              <div>
+                <div class="text-[11px] text-slate-400">감지된 주요 정서 (Detected Affective State)</div>
+                <div id="dominantEmotionLabel" class="text-base font-bold text-white">평온함</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-slate-400">우세 확률</div>
+              <div id="dominantConfidence" class="text-lg font-bold font-mono-code text-amber-300">86.4%</div>
             </div>
           </div>
-        </div>
 
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] text-slate-400 mr-1">추천 발화:</span>
-          <button
-            type="button"
-            data-utterance="과제랑 시험이 겹쳤는데 뭐 이 정도쯤이야, 나 완전 괜찮아"
-            class="utterance-chip px-2.5 py-1 rounded-full text-[11px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/35 transition cursor-pointer"
-          >
-            "과제랑 시험이 겹쳤는데 뭐 이 정도쯤이야, 나 완전 괜찮아"
-          </button>
-          <button
-            type="button"
-            data-utterance="밤늦게 혼자 방에 있으니까 괜히 무기력하고 기운이 쭉 빠지네"
-            class="utterance-chip px-2.5 py-1 rounded-full text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
-          >
-            "밤늦게 혼자 방에 있으니까 괜히 무기력하고 기운이 쭉 빠지네"
-          </button>
-          <button
-            type="button"
-            data-utterance="내일 발표랑 일정 생각하니까 긴장돼서 잠이 안 와"
-            class="utterance-chip px-2.5 py-1 rounded-full text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
-          >
-            "내일 발표랑 일정 생각하니까 긴장돼서 잠이 안 와"
-          </button>
-        </div>
+          <div class="grid grid-cols-6 gap-2" id="presetButtonsContainer">
+            <button type="button" data-preset="joy" class="preset-btn py-2 px-1 rounded-2xl bg-[#0f1218] hover:bg-white/[0.06] border border-white/[0.06] text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
+              <span class="text-base">😊</span><span class="text-[11px]">기쁨</span>
+            </button>
+            <button type="button" data-preset="sad" class="preset-btn py-2 px-1 rounded-2xl bg-[#0f1218] hover:bg-white/[0.06] border border-white/[0.06] text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
+              <span class="text-base">😢</span><span class="text-[11px]">슬픔</span>
+            </button>
+            <button type="button" data-preset="surprise" class="preset-btn py-2 px-1 rounded-2xl bg-[#0f1218] hover:bg-white/[0.06] border border-white/[0.06] text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
+              <span class="text-base">😲</span><span class="text-[11px]">놀람</span>
+            </button>
+            <button type="button" data-preset="anger" class="preset-btn py-2 px-1 rounded-2xl bg-[#0f1218] hover:bg-white/[0.06] border border-white/[0.06] text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
+              <span class="text-base">😠</span><span class="text-[11px]">분노</span>
+            </button>
+            <button type="button" data-preset="anxiety" class="preset-btn py-2 px-1 rounded-2xl bg-[#0f1218] hover:bg-white/[0.06] border border-white/[0.06] text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
+              <span class="text-base">😰</span><span class="text-[11px]">불안</span>
+            </button>
+            <button type="button" data-preset="calm" class="preset-btn py-2 px-1 rounded-2xl bg-amber-400/15 border border-amber-300/40 text-xs font-semibold text-amber-200 flex flex-col items-center gap-1 transition cursor-pointer">
+              <span class="text-base">😌</span><span class="text-[11px]">평온</span>
+            </button>
+          </div>
+        </section>
 
-        <form id="chatForm" class="flex items-center gap-2">
-          <input
-            id="userChatInput"
-            type="text"
-            placeholder="지금 느끼는 감정이나 이야기를 입력해 주세요... (예: 나 완전 괜찮아)"
-            class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm bg-slate-900 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
-          />
-          <button
-            id="sendChatBtn"
-            type="submit"
-            class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer shrink-0"
-          >
-            전송
-          </button>
-        </form>
-      </section>
-
-      <!-- [모듈 5] 감정 맞춤형 AI 정서 전환 도구 & 시계열 감정 변화 추적 -->
-      <section class="bg-[#111827] border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col gap-3 flex-1">
-        <div>
-          <div class="flex items-center justify-between mb-2">
+        <!-- [모듈 2] 전체 6종 감정 실시간 확률 및 Blendshape 검증 -->
+        <section class="bg-[#14171f] border border-white/[0.07] rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-sm font-bold text-white">5. 감정 맞춤형 AI 정서 전환 도구 (Affective Loop 개입)</h2>
-              <p class="text-[11px] text-slate-400">클릭 시 현재 표정·대화 맥락에 맞춘 전환 콘텐츠 생성 및 정서 회복 시뮬레이션 연동</p>
+              <h2 class="text-base font-bold text-white">2. 전체 6종 감정 실시간 확률 및 Blendshape 검증</h2>
+              <p class="text-xs text-slate-400 mt-0.5">표정 변화에 따라 즉시 갱신되는 Softmax 분포 · 미세표정 AU(기준선 보정 후)</p>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              Affective Loop 활성
+            <span class="text-[11px] font-mono-code text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/25">
+              6-Class AU
             </span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <!-- 2x3 컴팩트 확률 그리드 -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="emotionBarsGrid">
+            <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-3">
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium">😊 기쁨</span>
+                <span id="prob-joy" class="font-mono-code font-bold text-amber-300">5%</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                <div id="bar-joy" class="h-full bg-amber-400 rounded-full transition-all duration-200" style="width: 5%"></div>
+              </div>
+            </div>
+
+            <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-3">
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium">😢 슬픔</span>
+                <span id="prob-sad" class="font-mono-code font-bold text-sky-300">3%</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                <div id="bar-sad" class="h-full bg-sky-400 rounded-full transition-all duration-200" style="width: 3%"></div>
+              </div>
+            </div>
+
+            <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-3">
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium">😲 놀람</span>
+                <span id="prob-surprise" class="font-mono-code font-bold text-purple-300">2%</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                <div id="bar-surprise" class="h-full bg-purple-400 rounded-full transition-all duration-200" style="width: 2%"></div>
+              </div>
+            </div>
+
+            <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-3">
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium">😠 분노</span>
+                <span id="prob-anger" class="font-mono-code font-bold text-rose-300">2%</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                <div id="bar-anger" class="h-full bg-rose-400 rounded-full transition-all duration-200" style="width: 2%"></div>
+              </div>
+            </div>
+
+            <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-3">
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium">😰 불안</span>
+                <span id="prob-anxiety" class="font-mono-code font-bold text-orange-300">2%</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                <div id="bar-anxiety" class="h-full bg-orange-400 rounded-full transition-all duration-200" style="width: 2%"></div>
+              </div>
+            </div>
+
+            <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-3">
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium">😌 평온</span>
+                <span id="prob-calm" class="font-mono-code font-bold text-emerald-300">86%</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                <div id="bar-calm" class="h-full bg-emerald-400 rounded-full transition-all duration-200" style="width: 86%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6종 핵심 Blendshape AU -->
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1">
+            <div class="bg-[#0f1218] rounded-xl px-2 py-2 text-center border border-white/[0.05]">
+              <div class="text-[10px] font-mono-code text-slate-500 truncate">mouthSmile</div>
+              <div id="bs-mouthSmile" class="text-xs font-mono-code font-bold text-slate-200 mt-0.5">0.08</div>
+            </div>
+            <div class="bg-[#0f1218] rounded-xl px-2 py-2 text-center border border-white/[0.05]">
+              <div class="text-[10px] font-mono-code text-slate-500 truncate">mouthFrown</div>
+              <div id="bs-mouthFrown" class="text-xs font-mono-code font-bold text-slate-200 mt-0.5">0.02</div>
+            </div>
+            <div class="bg-[#0f1218] rounded-xl px-2 py-2 text-center border border-white/[0.05]">
+              <div class="text-[10px] font-mono-code text-slate-500 truncate">jawOpen</div>
+              <div id="bs-jawOpen" class="text-xs font-mono-code font-bold text-slate-200 mt-0.5">0.03</div>
+            </div>
+            <div class="bg-[#0f1218] rounded-xl px-2 py-2 text-center border border-white/[0.05]">
+              <div class="text-[10px] font-mono-code text-slate-500 truncate">eyeWide</div>
+              <div id="bs-eyeWide" class="text-xs font-mono-code font-bold text-slate-200 mt-0.5">0.04</div>
+            </div>
+            <div class="bg-[#0f1218] rounded-xl px-2 py-2 text-center border border-white/[0.05]">
+              <div class="text-[10px] font-mono-code text-slate-500 truncate">browDown</div>
+              <div id="bs-browDown" class="text-xs font-mono-code font-bold text-slate-200 mt-0.5">0.03</div>
+            </div>
+            <div class="bg-[#0f1218] rounded-xl px-2 py-2 text-center border border-white/[0.05]">
+              <div class="text-[10px] font-mono-code text-slate-500 truncate">browInnerUp</div>
+              <div id="bs-browInnerUp" class="text-xs font-mono-code font-bold text-slate-200 mt-0.5">0.05</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- [모듈 3] Russell 2D 정서 모델 (Valence-Arousal 좌표계) -->
+        <section class="bg-[#14171f] border border-white/[0.07] rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-white">3. Russell 2D 정서 모델 (Valence-Arousal 좌표계)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">4사분면 정서 공간 위 Valence(긍정·부정) × Arousal(각성·이완) 실시간 궤적</p>
+            </div>
+            <span id="vaTopBadge" class="px-3 py-1 rounded-full text-xs font-mono-code font-semibold bg-[#0f1218] text-amber-300 border border-white/[0.08]">
+              V: +0.35 | A: -0.25
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-5 flex justify-center">
+              <canvas id="russellCanvas" width="200" height="200" class="rounded-2xl border border-white/[0.07] bg-[#0f1218]"></canvas>
+            </div>
+
+            <div class="sm:col-span-7 flex flex-col gap-2.5">
+              <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-3">
+                <div class="text-[11px] text-slate-400">현재 정서 사분면 (Quadrant)</div>
+                <div id="quadrantLabel" class="text-xs sm:text-sm font-bold text-emerald-400 mt-0.5">제4사분면: 평온/이완 (+V, -A)</div>
+              </div>
+
+              <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-3">
+                <div class="flex justify-between items-center text-xs mb-1.5">
+                  <span class="text-slate-300 font-medium">Valence (부정 ↔ 긍정)</span>
+                  <span id="valenceValueText" class="font-mono-code font-bold text-sky-400">+0.35</span>
+                </div>
+                <div class="relative w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                  <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-500 z-10"></div>
+                  <div id="valenceBar" class="h-full bg-sky-400 rounded-full transition-all duration-200" style="width: 67.5%"></div>
+                </div>
+              </div>
+
+              <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-3">
+                <div class="flex justify-between items-center text-xs mb-1.5">
+                  <span class="text-slate-300 font-medium">Arousal (이완 ↔ 각성)</span>
+                  <span id="arousalValueText" class="font-mono-code font-bold text-amber-400">-0.25</span>
+                </div>
+                <div class="relative w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                  <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-500 z-10"></div>
+                  <div id="arousalBar" class="h-full bg-amber-400 rounded-full transition-all duration-200" style="width: 37.5%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ======================= 우측 컬럼 (6칸): 모듈 4, 5 ======================= -->
+      <div class="lg:col-span-6 flex flex-col gap-6">
+
+        <!-- [모듈 4] AI 공감 챗봇 & 언어-비언어 불일치 탐지 -->
+        <section class="bg-[#14171f] border border-white/[0.07] rounded-3xl p-5 sm:p-6 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.06]">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-lg">
+                🤖
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 id="chatbotHeaderTitle" class="text-base font-bold text-white">4. AI 공감 챗봇</h2>
+                  <span id="activePersonaBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">
+                    🧭 코칭형 페르소나
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">표정 좌표와 말의 온도를 함께 읽는 Late Fusion 정서 대화</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                id="togglePromptViewerBtn"
+                type="button"
+                class="px-3 py-1.5 text-xs font-medium rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 transition cursor-pointer"
+              >
+                <span>&lt;/&gt; 프롬프트</span>
+                <span id="promptViewerArrow" class="ml-1 text-[10px] text-slate-500">▼</span>
+              </button>
+              <button
+                id="incongruenceTestBtn"
+                type="button"
+                class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer"
+              >
+                ⚡ 불일치 테스트
+              </button>
+            </div>
+          </div>
+
+          <!-- 언어-비언어 불일치 상태 슬림 배너 -->
+          <div id="incongruenceBanner" class="rounded-2xl px-4 py-3 bg-emerald-950/25 border border-emerald-500/25 flex items-center justify-between gap-3 transition-colors duration-300">
+            <div class="flex items-center gap-3 min-w-0">
+              <span id="incongruenceIcon" class="text-base shrink-0">⚖️</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span id="incongruenceTitle" class="text-xs font-bold text-emerald-300 truncate">
+                    언어-비언어 정서 일치 (Congruent)
+                  </span>
+                  <span id="incongruenceBadge" class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-300">
+                    Late Fusion 정상 동기화
+                  </span>
+                </div>
+                <p id="incongruenceDesc" class="text-[11px] text-slate-400 truncate mt-0.5">
+                  표정(Valence)과 사용자 발화의 정서 방향이 조화를 이루고 있습니다.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 접이식 실시간 System Prompt 뷰어 -->
+          <div id="promptViewerPanel" class="hidden bg-[#0f1218] border border-white/[0.06] rounded-2xl p-3.5">
+            <div class="text-[11px] font-semibold text-slate-400 mb-2">실시간 동적 System Prompt 인젝션 (Affective UX 투명성)</div>
+            <pre id="systemPromptPreview" class="text-[11px] font-mono-code text-emerald-300/90 bg-[#0a0c10] p-3 rounded-xl overflow-x-auto whitespace-pre-wrap leading-relaxed"></pre>
+          </div>
+
+          <!-- 채팅 메시지 스트림 -->
+          <div
+            id="chatMessagesContainer"
+            class="h-[340px] sm:h-[395px] overflow-y-auto bg-[#0f1218] border border-white/[0.05] rounded-2xl p-4 flex flex-col gap-3.5"
+          >
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-2xl bg-amber-400/15 border border-amber-300/25 flex items-center justify-center text-xs font-bold text-amber-300 shrink-0 mt-0.5">
+                AI
+              </div>
+              <div class="bg-[#181c26] border border-white/[0.06] rounded-2xl rounded-tl-none px-4 py-3 max-w-[86%]">
+                <div class="text-[11px] font-semibold text-amber-300 mb-1">새벽의 온기 · 코칭형 페르소나</div>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  늦은 밤까지 오늘 하루도 애쓰셨어요. 혼자 방에서 <strong>"괜찮아, 버틸 만해"</strong>라며 속마음을 누르고 계시진 않나요? 지금 느끼는 감정을 편하게 들려주시면, 표정과 말의 온도를 함께 살펴드릴게요.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 추천 발화 칩 -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              data-utterance="과제랑 시험이 겹쳤는데 뭐 이 정도쯤이야, 나 완전 괜찮아"
+              class="utterance-chip px-3 py-1.5 rounded-full text-[11px] bg-amber-400/10 hover:bg-amber-400/20 text-amber-200 border border-amber-300/25 transition cursor-pointer"
+            >
+              "과제 많은데 나 완전 괜찮아"
+            </button>
+            <button
+              type="button"
+              data-utterance="밤늦게 혼자 방에 있으니까 괜히 무기력하고 기운이 쭉 빠지네"
+              class="utterance-chip px-3 py-1.5 rounded-full text-[11px] bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border border-white/[0.07] transition cursor-pointer"
+            >
+              "혼자 방에 있으니 무기력하네"
+            </button>
+            <button
+              type="button"
+              data-utterance="내일 발표랑 일정 생각하니까 긴장돼서 잠이 안 와"
+              class="utterance-chip px-3 py-1.5 rounded-full text-[11px] bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border border-white/[0.07] transition cursor-pointer"
+            >
+              "내일 일정 때문에 긴장돼서 잠이 안 와"
+            </button>
+          </div>
+
+          <!-- 메시지 입력창 -->
+          <form id="chatForm" class="flex items-center gap-2.5">
+            <input
+              id="userChatInput"
+              type="text"
+              placeholder="지금 느끼는 감정이나 이야기를 편하게 적어주세요..."
+              class="flex-1 px-4 py-3 text-xs sm:text-sm bg-[#0f1218] border border-white/[0.08] rounded-2xl text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400/60"
+            />
+            <button
+              id="sendChatBtn"
+              type="submit"
+              class="px-5 py-3 text-xs sm:text-sm font-semibold rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer shrink-0"
+            >
+              전송
+            </button>
+          </form>
+
+          <!-- 채팅창 바로 아래 실시간 세션 요약 & 리포트 바로가기 바 -->
+          <div class="pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 text-[11px] text-slate-400">
+              <span>⏱️ <strong id="miniRpTime" class="font-mono-code text-slate-200">00:00</strong></span>
+              <span>🚨 불일치 <strong id="miniRpInc" class="font-mono-code text-amber-300">0</strong>회</span>
+              <span>📈 변화 <strong id="miniRpDeltaV" class="font-mono-code text-emerald-300">Δ +0.00</strong></span>
+            </div>
+            <button
+              id="openReportFromChatBtn"
+              type="button"
+              class="px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-emerald-500/20 text-xs font-semibold text-emerald-300 border border-white/[0.08] hover:border-emerald-400/35 transition cursor-pointer"
+            >
+              📑 6. 세션 리포트 한눈에 보기 →
+            </button>
+          </div>
+        </section>
+
+        <!-- [모듈 5] 감정 맞춤형 AI 정서 전환 도구 (Affective Loop 개입) -->
+        <section class="bg-[#14171f] border border-white/[0.07] rounded-3xl p-5 sm:p-6 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-white">5. 감정 맞춤형 AI 정서 전환 도구 (오늘 밤 마음 전환 루틴)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">클릭 시 현재 표정·대화 맥락에 맞춘 정서 회복 개입 실행</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+              Affective Loop
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
               type="button"
               data-tool="playlist"
-              class="tool-btn text-left p-2.5 rounded-xl bg-[#0d1424] hover:bg-slate-800/90 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer flex items-center gap-2.5"
+              class="tool-btn text-left p-3.5 rounded-2xl bg-[#0f1218] hover:bg-white/[0.05] border border-white/[0.06] hover:border-amber-300/30 transition cursor-pointer flex items-center gap-3"
             >
-              <span class="text-lg">🎵</span>
-              <div>
-                <div class="text-xs font-bold text-slate-100">ISO 원리 새벽 감성 플레이리스트</div>
-                <div class="text-[10px] text-slate-400">현재 감정 공명 후 위로를 주는 인디·발라드 3곡</div>
+              <div class="w-10 h-10 rounded-xl bg-amber-400/10 flex items-center justify-center text-lg shrink-0">🎵</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-100 truncate">새벽 감성 플레이리스트</div>
+                <div class="text-[11px] text-slate-400 truncate mt-0.5">ISO 원리 맞춤 3곡 추천</div>
               </div>
             </button>
 
             <button
               type="button"
               data-tool="food"
-              class="tool-btn text-left p-2.5 rounded-xl bg-[#0d1424] hover:bg-slate-800/90 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer flex items-center gap-2.5"
+              class="tool-btn text-left p-3.5 rounded-2xl bg-[#0f1218] hover:bg-white/[0.05] border border-white/[0.06] hover:border-amber-300/30 transition cursor-pointer flex items-center gap-3"
             >
-              <span class="text-lg">🍵</span>
-              <div>
-                <div class="text-xs font-bold text-slate-100">자취·기숙사 야간 마음달래기 푸드 & 티</div>
-                <div class="text-[10px] text-slate-400">속이 편안해지는 따뜻한 한방차 및 간편 야식</div>
+              <div class="w-10 h-10 rounded-xl bg-amber-400/10 flex items-center justify-center text-lg shrink-0">🍵</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-100 truncate">야간 마음달래기 푸드·티</div>
+                <div class="text-[11px] text-slate-400 truncate mt-0.5">따뜻한 차와 간편 야식</div>
               </div>
             </button>
 
             <button
               type="button"
               data-tool="breathing"
-              class="tool-btn text-left p-2.5 rounded-xl bg-[#0d1424] hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/40 transition cursor-pointer flex items-center gap-2.5"
+              class="tool-btn text-left p-3.5 rounded-2xl bg-[#0f1218] hover:bg-white/[0.05] border border-white/[0.06] hover:border-emerald-400/30 transition cursor-pointer flex items-center gap-3"
             >
-              <span class="text-lg">🌬️</span>
-              <div>
-                <div class="text-xs font-bold text-emerald-300">4-7-8 심박 안정 수면·이완 호흡 가이드</div>
-                <div class="text-[10px] text-slate-400">긴장·각성도(Arousal) 완화를 위한 실시간 호흡 안내</div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-400/10 flex items-center justify-center text-lg shrink-0">🌬️</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-emerald-300 truncate">4-7-8 심박 안정 호흡</div>
+                <div class="text-[11px] text-slate-400 truncate mt-0.5">긴장 완화를 위한 이완 가이드</div>
               </div>
             </button>
 
             <button
               type="button"
               data-tool="diary"
-              class="tool-btn text-left p-2.5 rounded-xl bg-[#0d1424] hover:bg-slate-800/90 border border-slate-800 hover:border-indigo-500/40 transition cursor-pointer flex items-center gap-2.5"
+              class="tool-btn text-left p-3.5 rounded-2xl bg-[#0f1218] hover:bg-white/[0.05] border border-white/[0.06] hover:border-indigo-400/30 transition cursor-pointer flex items-center gap-3"
             >
-              <span class="text-lg">📝</span>
-              <div>
-                <div class="text-xs font-bold text-indigo-300">오늘의 마음 처방전 & 새벽 감정 일기</div>
-                <div class="text-[10px] text-slate-400">표정 좌표·대화 요약 위로 시 및 자동 감정 일기</div>
+              <div class="w-10 h-10 rounded-xl bg-indigo-400/10 flex items-center justify-center text-lg shrink-0">📝</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-indigo-300 truncate">오늘의 마음 처방전</div>
+                <div class="text-[11px] text-slate-400 truncate mt-0.5">위로 시 및 자동 감정 일기</div>
               </div>
             </button>
           </div>
 
-          <div id="breathingWidget" class="hidden mt-2 p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-600/40 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="text-lg animate-pulse-soft">🫁</span>
+          <!-- 4-7-8 호흡 위젯 -->
+          <div id="breathingWidget" class="hidden p-3.5 rounded-2xl bg-emerald-950/35 border border-emerald-500/30 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-xl animate-pulse-soft">🫁</span>
               <div>
                 <div id="breathingPhaseText" class="text-xs font-bold text-emerald-300">코로 천천히 들이마시기 (4초)</div>
-                <div class="text-[10px] text-slate-300">4초 들숨 → 7초 멈춤 → 8초 날숨으로 자율신경을 안정시킵니다.</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">4초 들숨 → 7초 멈춤 → 8초 날숨</div>
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <span id="breathingTimerCount" class="font-mono-code text-sm font-bold text-white bg-emerald-900/70 px-2.5 py-1 rounded-lg">4s</span>
+              <span id="breathingTimerCount" class="font-mono-code text-sm font-bold text-white bg-emerald-900/60 px-3 py-1 rounded-xl">4s</span>
               <button id="closeBreathingBtn" type="button" class="text-xs text-slate-400 hover:text-white px-2 py-1 cursor-pointer">종료</button>
             </div>
           </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- *******************************************************************
+         [TAB 2: 세션 리포트] 시계열 감정 변화 그래프 + 세션 정서 개입 리포트
+         ******************************************************************* -->
+    <div id="tab-report" class="tab-panel hidden space-y-6">
+
+      <!-- [모듈 5-2] 시계열 감정 변화 추적 -->
+      <section class="bg-[#14171f] border border-white/[0.07] rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-white">5-2. 시계열 감정 변화 추적 (Emotion Timeline)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">세션 시작부터 대화·정서 전환 루틴 적용까지의 Valence(실선) 및 Arousal(점선) 흐름</p>
+          </div>
+          <button
+            id="resetTimelineBtn"
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 transition cursor-pointer"
+          >
+            타임라인 초기화
+          </button>
         </div>
 
-        <div class="pt-2 border-t border-slate-800/80 flex-1 flex flex-col">
-          <div class="flex items-center justify-between mb-1.5">
-            <div>
-              <h3 class="text-xs sm:text-sm font-bold text-white">시계열 감정 변화 추적 (Emotion Timeline)</h3>
-              <p class="text-[10px] text-slate-400">세션 시작부터 대화·정서 전환 도구 적용까지의 Valence(실선) 및 Arousal(점선) 추이</p>
-            </div>
-            <button
-              id="resetTimelineBtn"
-              type="button"
-              class="px-2.5 py-1 text-[11px] font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
-            >
-              타임라인 초기화
+        <div class="relative w-full h-64 bg-[#0f1218] border border-white/[0.05] rounded-2xl p-3">
+          <canvas id="timelineChart"></canvas>
+        </div>
+      </section>
+
+      <!-- [모듈 6] 세션 정서 개입 리포트 -->
+      <section id="sessionReport" class="bg-[#14171f] border border-white/[0.07] rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">6. 세션 정서 개입 리포트 (Affective Loop 효과 분석)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">개입 전후 정서 좌표 변화와 누적 감정 분포 요약</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="rpCopyBtn" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+              리포트 복사
+            </button>
+            <button id="rpResetBtn" type="button" class="px-3.5 py-1.5 text-xs font-medium rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 transition cursor-pointer">
+              초기화
             </button>
           </div>
+        </div>
 
-          <div class="relative w-full h-60 bg-[#0a0f1d] border border-slate-800 rounded-xl p-2">
-            <canvas id="timelineChart"></canvas>
+        <!-- 4대 핵심 수치 카드 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-4 text-center">
+            <div class="text-xs text-slate-400">세션 시간</div>
+            <div id="rpTime" class="text-xl font-bold font-mono-code text-white mt-1">00:00</div>
+          </div>
+          <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-4 text-center">
+            <div class="text-xs text-slate-400">대화 횟수</div>
+            <div id="rpChat" class="text-xl font-bold font-mono-code text-indigo-300 mt-1">0</div>
+          </div>
+          <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-4 text-center">
+            <div class="text-xs text-slate-400">불일치 감지</div>
+            <div id="rpInc" class="text-xl font-bold font-mono-code text-amber-300 mt-1">0</div>
+          </div>
+          <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-4 text-center">
+            <div class="text-xs text-slate-400">정서 도구 사용</div>
+            <div id="rpTool" class="text-xl font-bold font-mono-code text-emerald-300 mt-1">0</div>
           </div>
         </div>
+
+        <!-- Before/After & 감정 분포 도넛 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-4 text-xs space-y-3">
+            <div class="font-bold text-slate-200 text-sm">개입 전후 정서 변화 (Before → After)</div>
+            <div class="flex justify-between py-1"><span class="text-slate-400">Valence 변화</span><span id="rpV" class="font-mono-code text-sky-300">-</span></div>
+            <div class="flex justify-between py-1"><span class="text-slate-400">Arousal 변화</span><span id="rpA" class="font-mono-code text-emerald-300">-</span></div>
+
+            <div class="pt-3 border-t border-white/[0.06] font-bold text-slate-200 text-sm">자기보고 기분 체크 (0~10점)</div>
+            <label class="flex items-center gap-3">
+              <span class="w-14 text-slate-400">시작 전</span>
+              <input id="selfPre" type="range" min="0" max="10" value="5" class="flex-1 accent-emerald-400">
+              <b id="selfPreV" class="w-5 text-right text-white">5</b>
+            </label>
+            <label class="flex items-center gap-3">
+              <span class="w-14 text-slate-400">대화 후</span>
+              <input id="selfPost" type="range" min="0" max="10" value="5" class="flex-1 accent-emerald-400">
+              <b id="selfPostV" class="w-5 text-right text-white">5</b>
+            </label>
+            <div class="flex justify-between pt-1">
+              <span class="text-slate-400">기분 변화량</span>
+              <span id="selfDelta" class="font-mono-code font-bold text-emerald-300">0</span>
+            </div>
+          </div>
+
+          <div class="bg-[#0f1218] border border-white/[0.05] rounded-2xl p-4 flex flex-col justify-between">
+            <div class="text-sm font-bold text-slate-200 mb-2">세션 감정 누적 분포</div>
+            <div class="relative w-full h-44"><canvas id="rpDonut"></canvas></div>
+          </div>
+        </div>
+
+        <p id="rpSummary" class="text-xs sm:text-sm leading-relaxed text-slate-300 bg-[#0f1218] border border-white/[0.05] rounded-2xl p-4"></p>
       </section>
-
-      <!-- [모듈 6 시작] 세션 정서 개입 리포트 (Affective Loop 효과 분석) -->
-      <section id="sessionReport" class="bg-[#111827] border border-slate-800 rounded-2xl p-4 shadow-xl">
-        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-sm font-bold text-white">6. 세션 정서 개입 리포트 (Affective Loop 효과 분석)</h2>
-            <p class="text-[11px] text-slate-400">대화·정서 전환 도구 사용 전후의 Valence/Arousal 변화와 감정 분포를 자동 요약합니다.</p>
-          </div>
-          <div class="flex gap-1.5">
-            <button id="rpCopyBtn" type="button" class="px-2.5 py-1 text-[11px] font-medium rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/50 cursor-pointer">리포트 복사</button>
-            <button id="rpResetBtn" type="button" class="px-2.5 py-1 text-[11px] font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer">리포트 초기화</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-center"><div class="text-[10px] text-slate-400">세션 시간</div><div id="rpTime" class="text-base font-bold font-mono-code text-white">00:00</div></div>
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-center"><div class="text-[10px] text-slate-400">대화 횟수</div><div id="rpChat" class="text-base font-bold font-mono-code text-indigo-300">0</div></div>
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-center"><div class="text-[10px] text-slate-400">불일치 감지</div><div id="rpInc" class="text-base font-bold font-mono-code text-amber-300">0</div></div>
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-center"><div class="text-[10px] text-slate-400">정서 도구 사용</div><div id="rpTool" class="text-base font-bold font-mono-code text-emerald-300">0</div></div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs space-y-2">
-            <div class="font-semibold text-slate-200">세션 시작 → 현재 (Before / After)</div>
-            <div class="flex justify-between"><span class="text-slate-400">Valence</span><span id="rpV" class="font-mono-code text-sky-300">-</span></div>
-            <div class="flex justify-between"><span class="text-slate-400">Arousal</span><span id="rpA" class="font-mono-code text-emerald-300">-</span></div>
-            <div class="pt-2 border-t border-slate-800 font-semibold text-slate-200">자기보고 기분 (0~10, 직접 체크)</div>
-            <label class="flex items-center gap-2"><span class="w-14 text-slate-400">시작 전</span><input id="selfPre" type="range" min="0" max="10" value="5" class="flex-1"><b id="selfPreV" class="w-5 text-right text-white">5</b></label>
-            <label class="flex items-center gap-2"><span class="w-14 text-slate-400">대화 후</span><input id="selfPost" type="range" min="0" max="10" value="5" class="flex-1"><b id="selfPostV" class="w-5 text-right text-white">5</b></label>
-            <div class="flex justify-between"><span class="text-slate-400">자기보고 변화</span><span id="selfDelta" class="font-mono-code text-white">0</span></div>
-          </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
-            <div class="text-xs font-semibold text-slate-200 mb-1">세션 감정 분포 (우세 감정 누적 시간)</div>
-            <div class="relative w-full h-40"><canvas id="rpDonut"></canvas></div>
-          </div>
-        </div>
-        <p id="rpSummary" class="mt-3 text-xs leading-relaxed text-slate-300 bg-[#0a0f1d] border border-slate-800 rounded-xl p-3"></p>
-      </section>
-      <!-- [모듈 6 끝] -->
-
     </div>
+
   </main>
 
   <!-- =====================================================================
@@ -701,7 +816,6 @@
       calm:     { mouthSmile: 0.08, mouthFrown: 0.02, jawOpen: 0.03, eyeWide: 0.04, browDown: 0.03, browInnerUp: 0.05 }
     };
 
-    // 저장소 접근이 막힌 환경(인앱 브라우저, 시크릿 모드 등)에서도 앱이 죽지 않도록 안전 래퍼 사용
     const safeStore = {
       get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
       set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 무시 */ } },
@@ -710,6 +824,7 @@
 
     const state = {
       mode: "simulation",
+      isMirrored: true,
       currentPreset: "calm",
       currentEmotionKey: "calm",
       currentEmotionLabel: "평온함",
@@ -718,12 +833,16 @@
       blendshapes: { ...PRESET_BLENDSHAPES.calm },
       rawBlendshapes: { ...PRESET_BLENDSHAPES.calm },
       baselineOffsets: { mouthSmile: 0, mouthFrown: 0, jawOpen: 0, eyeWide: 0, browDown: 0, browInnerUp: 0 },
+      baselinePitchRatio: 0.54,
+      currentPitchRatio: 0.54,
+      poseScore: 0, // 0 = 정면, 1 = 큰 각도 이탈
+      lastPoseAlertState: null,
       isCalibrated: false,
       valence: 0.35,
       arousal: -0.25,
       trail: [{ v: 0.35, a: -0.25 }],
       isIncongruent: false,
-      incongruenceReason: "비언어적 표정(Valence)과 사용자 발화 텍스트의 정서 방향이 조화를 이루고 있습니다.",
+      incongruenceReason: "표정(Valence)과 사용자 발화의 정서 방향이 조화를 이루고 있습니다.",
       activePersona: "코칭형 페르소나",
       lastUserText: "",
       chatHistory: [],
@@ -740,7 +859,47 @@
     };
 
     /* =====================================================================
-       [모듈 1 구현부] 실시간 안면 인식(MediaPipe) & 468 랜드마크 매핑 + 기준선 보정
+       상단 탭 전환 (실시간 정서 케어 <-> 세션 리포트) 및 설정 모달 제어
+       ===================================================================== */
+    function switchMainTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("hidden", panel.id !== `tab-${tabName}`);
+      });
+      document.querySelectorAll(".main-tab-btn").forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? "main-tab-btn flex-1 md:flex-none px-5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 transition cursor-pointer"
+          : "main-tab-btn flex-1 md:flex-none px-5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 border border-transparent transition cursor-pointer";
+      });
+      if (tabName === "care") drawRussellPlane();
+      if (tabName === "report") {
+        timelineChart.resize();
+        rpDonut.resize();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".main-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchMainTab(btn.dataset.tab));
+    });
+
+    document.getElementById("openReportFromChatBtn").addEventListener("click", () => {
+      switchMainTab("report");
+    });
+
+    const settingsModal = document.getElementById("settingsModal");
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      settingsModal.classList.remove("hidden");
+    });
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      settingsModal.classList.add("hidden");
+    });
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) settingsModal.classList.add("hidden");
+    });
+
+    /* =====================================================================
+       [모듈 1 구현부] 실시간 안면 인식(MediaPipe) & 468 랜드마크 매핑 + 각도·기준선 보정
        ===================================================================== */
     const videoEl = document.getElementById("webcamVideo");
     const landmarkCanvas = document.getElementById("landmarkCanvas");
@@ -784,18 +943,16 @@
         await videoEl.play();
 
         state.mode = "webcam";
+        state.lastPoseAlertState = null;
         videoEl.classList.remove("hidden");
-        
         updateModeButtonsUI();
 
         const landmarker = await initMediaPipe();
-        if (landmarker) {
-          visionModeTag.textContent = "실시간 웹캠 + 468 랜드마크 활성";
-        } else {
-          visionModeTag.textContent = "웹캠 활성 (경량 보조 추론 모드)";
-        }
+        visionModeTag.textContent = landmarker
+          ? "실시간 웹캠 · 정면 인식 양호"
+          : "웹캠 활성 (경량 보조 모드)";
       } catch (err) {
-        alert("웹캠을 열 수 없거나 권한이 차단되어 시뮬레이션 모드로 계속 진행합니다.");
+        alert("웹캠을 열 수 없거나 권한이 차단되어 가상 시뮬레이션 모드로 계속 진행합니다.");
         stopWebcamMode();
       }
     }
@@ -806,9 +963,12 @@
         state.webcamStream = null;
       }
       videoEl.classList.add("hidden");
-      landmarkCanvas.classList.remove("absolute", "inset-0", "mirror-view");
       state.mode = "simulation";
-      document.getElementById("visionModeTag").textContent = "시뮬레이션 메쉬 활성 · 60 FPS";
+      state.poseScore = 0;
+      state.lastPoseAlertState = null;
+      const visionModeTag = document.getElementById("visionModeTag");
+      visionModeTag.textContent = "시뮬레이션 메쉬 · 60 FPS";
+      visionModeTag.className = "px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/65 backdrop-blur-md text-slate-200 border border-white/[0.08]";
       updateModeButtonsUI();
     }
 
@@ -816,21 +976,81 @@
       const webBtn = document.getElementById("webcamModeBtn");
       const simBtn = document.getElementById("simModeBtn");
       if (state.mode === "webcam") {
-        webBtn.className = "px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-600 text-white border border-emerald-400/50 transition cursor-pointer";
-        simBtn.className = "px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer";
+        webBtn.className = "px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 transition cursor-pointer";
+        simBtn.className = "px-2.5 py-1.5 text-xs font-medium rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 transition cursor-pointer";
       } else {
-        simBtn.className = "px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-600 text-white border border-indigo-400/50 transition cursor-pointer";
-        webBtn.className = "px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer";
+        simBtn.className = "px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 transition cursor-pointer";
+        webBtn.className = "px-2.5 py-1.5 text-xs font-medium rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 transition cursor-pointer";
+      }
+    }
+
+    document.getElementById("mirrorModeBtn").addEventListener("click", () => {
+      state.isMirrored = !state.isMirrored;
+      const btn = document.getElementById("mirrorModeBtn");
+      if (state.isMirrored) {
+        btn.textContent = "🪞 거울 ON";
+        btn.className = "px-2.5 py-1.5 text-xs font-medium rounded-xl bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 transition cursor-pointer";
+      } else {
+        btn.textContent = "🪞 거울 OFF";
+        btn.className = "px-2.5 py-1.5 text-xs font-medium rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-400 transition cursor-pointer";
+      }
+    });
+
+    /* 고개 기울기·회전(Head Pose) 계산 함수: 468 랜드마크 기반 원근 왜곡 억제 */
+    function evaluateHeadPose(landmarks) {
+      if (!landmarks || landmarks.length < 455) {
+        state.poseScore = 0;
+        return;
+      }
+      const nose = landmarks[1];
+      const leftEdge = landmarks[234];
+      const rightEdge = landmarks[454];
+      const forehead = landmarks[10];
+      const chin = landmarks[152];
+
+      const dLeft = Math.abs(nose.x - leftEdge.x);
+      const dRight = Math.abs(rightEdge.x - nose.x);
+      const yawRatio = Math.abs(dLeft - dRight) / (dLeft + dRight + 1e-5);
+
+      const dUpper = Math.abs(nose.y - forehead.y);
+      const dLower = Math.abs(chin.y - nose.y);
+      const pitchRatio = dUpper / (dUpper + dLower + 1e-5);
+      state.currentPitchRatio = pitchRatio;
+
+      // 자연스러운 미세 움직임(좌우 12%, 상하 6%)은 허용하고, 그 이상 각도 이탈 시 감쇠 계수 산출
+      const yawDev = Math.max(0, yawRatio - 0.12);
+      const pitchDev = Math.max(0, Math.abs(pitchRatio - state.baselinePitchRatio) - 0.06);
+      const rawScore = Math.min(1, yawDev * 2.4 + pitchDev * 3.2);
+
+      state.poseScore = state.poseScore * 0.75 + rawScore * 0.25;
+
+      const isAngled = state.poseScore > 0.42;
+      if (state.lastPoseAlertState !== isAngled) {
+        state.lastPoseAlertState = isAngled;
+        const tag = document.getElementById("visionModeTag");
+        if (isAngled) {
+          tag.textContent = "⚠️ 각도 주의 · 정면을 바라봐 주세요";
+          tag.className = "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-950/85 backdrop-blur-md text-amber-300 border border-amber-400/40";
+        } else {
+          tag.textContent = "실시간 웹캠 · 정면 인식 양호";
+          tag.className = "px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/65 backdrop-blur-md text-emerald-300 border border-emerald-500/25";
+        }
       }
     }
 
     function calibrateBaseline() {
-      // 기준선은 항목당 최대 0.3까지만 허용 (강한 표정 상태에서 눌러도 전부 0점 처리되지 않도록)
-      state.baselineOffsets = Object.fromEntries(Object.entries(state.rawBlendshapes).map(([k, v]) => [k, Math.min(v, 0.3)]));
+      state.baselineOffsets = Object.fromEntries(
+        Object.entries(state.rawBlendshapes).map(([k, v]) => [k, Math.min(v, 0.3)])
+      );
+      if (state.mode === "webcam") {
+        state.baselinePitchRatio = state.currentPitchRatio;
+        state.poseScore = 0;
+        state.lastPoseAlertState = null;
+      }
       state.isCalibrated = true;
       const tag = document.getElementById("calibrationTag");
-      tag.textContent = "보정 완료 (무표정 영점 적용)";
-      tag.className = "px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-950/90 text-emerald-300 border border-emerald-500/40";
+      tag.textContent = "영점·각도 보정됨";
+      tag.className = "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-500/35";
 
       if (state.mode === "simulation") {
         applyEmotionPreset("calm");
@@ -841,10 +1061,9 @@
     }
 
     function processBlendshapes(raw) {
-      // 웹캠 모드: 프레임 떨림 완화를 위한 이동평균(EMA). 프리셋은 즉시 반영
       if (state.mode === "webcam") {
         state._sm = state._sm || {};
-        for (const k of Object.keys(raw)) state._sm[k] = (state._sm[k] ?? raw[k]) * 0.6 + raw[k] * 0.4;
+        for (const k of Object.keys(raw)) state._sm[k] = (state._sm[k] ?? raw[k]) * 0.82 + raw[k] * 0.18;
         raw = { ...state._sm };
       }
       state.rawBlendshapes = { ...raw };
@@ -858,29 +1077,39 @@
       };
       state.blendshapes = adj;
 
-      // [감정 분류 v2] 감정별 "활성도(0~1)"를 같은 척도로 계산 → softmax. 특정 감정으로 쏠리지 않도록 균형 설계
+      const poseDamping = state.mode === "webcam" ? (1 - state.poseScore * 0.65) : 1;
+
       const ex = (k) => Math.max(0, (raw[k] || 0) - (state.baselineOffsets[k] || 0));
       const c01 = (x) => Math.max(0, Math.min(1, x));
-      const f = { smile: adj.mouthSmile, frown: adj.mouthFrown, jaw: adj.jawOpen, wide: adj.eyeWide, bd: adj.browDown, bi: adj.browInnerUp, tension: ex("tension"), sadCue: ex("sadCue"), anxCue: ex("anxCue") };
+      const f = {
+        smile: adj.mouthSmile, frown: adj.mouthFrown, jaw: adj.jawOpen,
+        wide: adj.eyeWide, bd: adj.browDown, bi: adj.browInnerUp,
+        tension: ex("tension"), sadCue: ex("sadCue"), anxCue: ex("anxCue")
+      };
       const act = {
-        joy:      c01(f.smile * 1.1),
-        sad:      c01(0.55 * f.frown + 0.45 * f.bi + 0.35 * f.sadCue - 0.5 * f.wide),
-        surprise: c01(0.45 * f.jaw + 0.45 * f.wide + 0.2 * f.bi - 0.3 * f.bd),
-        anger:    c01(0.8 * Math.max(0, f.bd - 0.4 * f.bi) + 0.4 * f.tension + 0.2 * f.frown),
-        anxiety:  c01(0.4 * f.bi + 0.45 * f.wide + 0.4 * f.anxCue + 0.3 * f.bd + 0.2 * f.frown - 0.6 * f.jaw)
+        joy:      c01(f.smile * 1.1) * poseDamping,
+        sad:      c01(0.55 * f.frown + 0.45 * f.bi + 0.35 * f.sadCue - 0.5 * f.wide) * poseDamping,
+        surprise: c01(0.45 * f.jaw + 0.45 * f.wide + 0.2 * f.bi - 0.3 * f.bd) * poseDamping,
+        anger:    c01(0.8 * Math.max(0, f.bd - 0.4 * f.bi) + 0.4 * f.tension + 0.2 * f.frown) * poseDamping,
+        anxiety:  c01(0.4 * f.bi + 0.45 * f.wide + 0.4 * f.anxCue + 0.3 * f.bd + 0.2 * f.frown - 0.6 * f.jaw) * poseDamping
       };
       const maxOther = Math.max(...Object.values(act));
-      act.calm = Math.max(0.05, 0.35 - 0.5 * maxOther);   // 다른 감정 신호가 커질수록 평온 활성도 감소
+      act.calm = Math.max(0.08, 0.36 - 0.48 * maxOther);
+
+      const temp = state.mode === "webcam" ? 6.2 : 8.5;
       const scores = {};
-      for (const k of Object.keys(act)) scores[k] = Math.exp(9 * act[k]);   // softmax (온도 상수 9)
+      for (const k of Object.keys(act)) scores[k] = Math.exp(temp * act[k]);
       const total = Object.values(scores).reduce((acc, v) => acc + v, 0);
       const probs = {};
       let maxKey = "calm";
       let maxVal = -1;
 
       for (const key of Object.keys(scores)) {
-        const pct = Math.round((scores[key] / total) * 100);
-        probs[key] = pct;
+        const rawPct = (scores[key] / total) * 100;
+        const smoothedPct = state.mode === "webcam"
+          ? Math.round((state.probs[key] ?? rawPct) * 0.65 + rawPct * 0.35)
+          : Math.round(rawPct);
+        probs[key] = smoothedPct;
         if (scores[key] > maxVal) {
           maxVal = scores[key];
           maxKey = key;
@@ -890,7 +1119,7 @@
       state.probs = probs;
       state.currentEmotionKey = maxKey;
       state.currentEmotionLabel = EMOTION_META[maxKey].label;
-      state.confidence = Math.min(99.2, Math.max(42.0, (maxVal / total) * 100 + 8));
+      state.confidence = Math.min(98.5, Math.max(40.0, (maxVal / total) * 100 + 8));
 
       let v = 0;
       let a = 0;
@@ -899,8 +1128,8 @@
         v += EMOTION_META[key].v * w;
         a += EMOTION_META[key].a * w;
       }
-      state.valence = Number(Math.max(-1, Math.min(1, v * 1.25)).toFixed(2));
-      state.arousal = Number(Math.max(-1, Math.min(1, a * 1.25)).toFixed(2));
+      state.valence = Number(Math.max(-1, Math.min(1, v * 1.2)).toFixed(2));
+      state.arousal = Number(Math.max(-1, Math.min(1, a * 1.2)).toFixed(2));
 
       pushTrailPoint(state.valence, state.arousal);
       updatePersonaAndPrompt();
@@ -911,9 +1140,9 @@
       state.currentPreset = presetKey;
       document.querySelectorAll(".preset-btn").forEach((btn) => {
         if (btn.dataset.preset === presetKey) {
-          btn.className = "preset-btn py-1.5 px-2 rounded-lg bg-amber-500/20 border border-amber-400 text-xs font-semibold text-amber-200 flex flex-col items-center gap-0.5 transition cursor-pointer";
+          btn.className = "preset-btn py-2 px-1 rounded-2xl bg-amber-400/15 border border-amber-300/40 text-xs font-semibold text-amber-200 flex flex-col items-center gap-1 transition cursor-pointer";
         } else {
-          btn.className = "preset-btn py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 flex flex-col items-center gap-0.5 transition cursor-pointer";
+          btn.className = "preset-btn py-2 px-1 rounded-2xl bg-[#0f1218] hover:bg-white/[0.06] border border-white/[0.06] text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer";
         }
       });
 
@@ -931,15 +1160,15 @@
       const h = landmarkCanvas.height;
       landmarkCtx.clearRect(0, 0, w, h);
 
-      landmarkCtx.strokeStyle = "rgba(99, 102, 241, 0.08)";
+      landmarkCtx.strokeStyle = "rgba(148, 163, 184, 0.05)";
       landmarkCtx.lineWidth = 1;
-      for (let gx = 0; gx < w; gx += 32) {
+      for (let gx = 0; gx < w; gx += 36) {
         landmarkCtx.beginPath();
         landmarkCtx.moveTo(gx, 0);
         landmarkCtx.lineTo(gx, h);
         landmarkCtx.stroke();
       }
-      for (let gy = 0; gy < h; gy += 32) {
+      for (let gy = 0; gy < h; gy += 36) {
         landmarkCtx.beginPath();
         landmarkCtx.moveTo(0, gy);
         landmarkCtx.lineTo(w, gy);
@@ -948,10 +1177,10 @@
 
       landmarkCtx.save();
       landmarkCtx.translate(w / 2, h / 2);
-      landmarkCtx.scale(1.3, 1.3);
+      landmarkCtx.scale(1.28, 1.28);
       landmarkCtx.translate(-w / 2, -h / 2);
-      const cx = w / 2 + Math.sin(time * 0.0015) * 4;
-      const cy = h / 2 - 14 + Math.cos(time * 0.002) * 3;
+      const cx = w / 2 + Math.sin(time * 0.0015) * 3.5;
+      const cy = h / 2 - 10 + Math.cos(time * 0.002) * 2.5;
       const bs = state.blendshapes;
 
       for (let layer = 0; layer < 3; layer++) {
@@ -966,12 +1195,12 @@
           if (i === 0) landmarkCtx.moveTo(px, py);
           else landmarkCtx.lineTo(px, py);
         }
-        landmarkCtx.strokeStyle = layer === 0 ? "rgba(52, 211, 153, 0.55)" : "rgba(99, 102, 241, 0.25)";
+        landmarkCtx.strokeStyle = layer === 0 ? "rgba(110, 231, 183, 0.5)" : "rgba(148, 163, 184, 0.18)";
         landmarkCtx.lineWidth = layer === 0 ? 1.5 : 1;
         landmarkCtx.stroke();
       }
 
-      landmarkCtx.fillStyle = "rgba(125, 211, 252, 0.65)";
+      landmarkCtx.fillStyle = "rgba(167, 243, 208, 0.55)";
       for (let row = -6; row <= 6; row++) {
         for (let col = -5; col <= 5; col++) {
           const nx = col / 5;
@@ -980,7 +1209,7 @@
             const px = cx + nx * 78;
             const py = cy + ny * 102;
             landmarkCtx.beginPath();
-            landmarkCtx.arc(px, py, 1.3, 0, Math.PI * 2);
+            landmarkCtx.arc(px, py, 1.25, 0, Math.PI * 2);
             landmarkCtx.fill();
           }
         }
@@ -991,8 +1220,8 @@
         landmarkCtx.beginPath();
         landmarkCtx.moveTo(cx + side * 16, cy - 34 - browLift);
         landmarkCtx.quadraticCurveTo(cx + side * 34, cy - 42 - browLift * 0.5, cx + side * 52, cy - 32 + bs.browDown * 4);
-        landmarkCtx.strokeStyle = "#fbbf24";
-        landmarkCtx.lineWidth = 2.4;
+        landmarkCtx.strokeStyle = "#fcd34d";
+        landmarkCtx.lineWidth = 2.2;
         landmarkCtx.stroke();
       });
 
@@ -1000,12 +1229,12 @@
       [-1, 1].forEach((side) => {
         landmarkCtx.beginPath();
         landmarkCtx.ellipse(cx + side * 33, cy - 16, 15, eyeOpen, 0, 0, Math.PI * 2);
-        landmarkCtx.strokeStyle = "#38bdf8";
-        landmarkCtx.lineWidth = 1.8;
+        landmarkCtx.strokeStyle = "#7dd3fc";
+        landmarkCtx.lineWidth = 1.6;
         landmarkCtx.stroke();
 
         landmarkCtx.beginPath();
-        landmarkCtx.arc(cx + side * 33, cy - 16, 3.5, 0, Math.PI * 2);
+        landmarkCtx.arc(cx + side * 33, cy - 16, 3.2, 0, Math.PI * 2);
         landmarkCtx.fillStyle = "#f8fafc";
         landmarkCtx.fill();
       });
@@ -1014,8 +1243,8 @@
       landmarkCtx.moveTo(cx, cy - 14);
       landmarkCtx.lineTo(cx - 5, cy + 16);
       landmarkCtx.lineTo(cx + 5, cy + 16);
-      landmarkCtx.strokeStyle = "rgba(148, 163, 184, 0.65)";
-      landmarkCtx.lineWidth = 1.4;
+      landmarkCtx.strokeStyle = "rgba(148, 163, 184, 0.5)";
+      landmarkCtx.lineWidth = 1.3;
       landmarkCtx.stroke();
 
       const mouthCurve = (bs.mouthSmile - bs.mouthFrown) * 18;
@@ -1024,7 +1253,7 @@
       landmarkCtx.moveTo(cx - 26, cy + 42);
       landmarkCtx.quadraticCurveTo(cx, cy + 42 + mouthCurve - mouthHeight * 0.4, cx + 26, cy + 42);
       landmarkCtx.quadraticCurveTo(cx, cy + 42 + mouthCurve + mouthHeight, cx - 26, cy + 42);
-      landmarkCtx.strokeStyle = "#f472b6";
+      landmarkCtx.strokeStyle = "#fda4af";
       landmarkCtx.lineWidth = 2;
       landmarkCtx.stroke();
       landmarkCtx.restore();
@@ -1036,12 +1265,16 @@
         landmarkCanvas.width = videoEl.videoWidth || 640;
         landmarkCanvas.height = videoEl.videoHeight || 360;
         landmarkCtx.clearRect(0, 0, landmarkCanvas.width, landmarkCanvas.height);
-        // 영상 프레임을 좌우반전(거울)으로 캔버스에 직접 그림 → 랜드마크와 항상 정확히 겹침
-        landmarkCtx.save();
-        landmarkCtx.translate(landmarkCanvas.width, 0);
-        landmarkCtx.scale(-1, 1);
-        landmarkCtx.drawImage(videoEl, 0, 0, landmarkCanvas.width, landmarkCanvas.height);
-        landmarkCtx.restore();
+
+        if (state.isMirrored) {
+          landmarkCtx.save();
+          landmarkCtx.translate(landmarkCanvas.width, 0);
+          landmarkCtx.scale(-1, 1);
+          landmarkCtx.drawImage(videoEl, 0, 0, landmarkCanvas.width, landmarkCanvas.height);
+          landmarkCtx.restore();
+        } else {
+          landmarkCtx.drawImage(videoEl, 0, 0, landmarkCanvas.width, landmarkCanvas.height);
+        }
 
         if (state.faceLandmarker && videoEl.currentTime !== lastVideoTime) {
           lastVideoTime = videoEl.currentTime;
@@ -1049,11 +1282,16 @@
 
           if (result.faceLandmarks && result.faceLandmarks.length > 0) {
             const landmarks = result.faceLandmarks[0];
-            landmarkCtx.fillStyle = "#34d399";
+            evaluateHeadPose(landmarks);
+
+            landmarkCtx.fillStyle = state.poseScore > 0.42 ? "#fbbf24" : "#6ee7b7";
             for (let i = 0; i < landmarks.length; i += 2) {
               const pt = landmarks[i];
+              const drawX = state.isMirrored
+                ? (1 - pt.x) * landmarkCanvas.width
+                : pt.x * landmarkCanvas.width;
               landmarkCtx.beginPath();
-              landmarkCtx.arc((1 - pt.x) * landmarkCanvas.width, pt.y * landmarkCanvas.height, 1.5, 0, Math.PI * 2);
+              landmarkCtx.arc(drawX, pt.y * landmarkCanvas.height, 1.5, 0, Math.PI * 2);
               landmarkCtx.fill();
             }
           }
@@ -1061,18 +1299,17 @@
           if (result.faceBlendshapes && result.faceBlendshapes.length > 0) {
             const cats = result.faceBlendshapes[0].categories;
             const getCat = (name) => cats.find((c) => c.categoryName === name)?.score || 0;
-            // [민감도 보정] 웹캠 실측 Blendshape는 작게 나오므로 항목별 증폭(gain) 후 0~1로 제한
             const G = (v, gain) => Math.min(1, v * gain);
             const raw = {
               mouthSmile:  G((getCat("mouthSmileLeft") + getCat("mouthSmileRight")) / 2, 1.6),
               mouthFrown:  G((getCat("mouthFrownLeft") + getCat("mouthFrownRight")) / 2, 2.2),
               jawOpen:     G(getCat("jawOpen"), 1.4),
               eyeWide:     G((getCat("eyeWideLeft") + getCat("eyeWideRight")) / 2, 1.8),
-              browDown:    G((getCat("browDownLeft") + getCat("browDownRight")) / 2, 2.2),
+              browDown:    G((getCat("browDownLeft") + getCat("browDownRight")) / 2, 2.0),
               browInnerUp: G(getCat("browInnerUp"), 1.8),
-              tension:     G((getCat("eyeSquintLeft") + getCat("eyeSquintRight") + getCat("noseSneerLeft") + getCat("noseSneerRight")) / 4, 1.5),
-              sadCue:      G((getCat("eyeLookDownLeft") + getCat("eyeLookDownRight")) / 2 * 0.6 + getCat("mouthShrugLower") * 0.4, 1.8),
-              anxCue:      G((getCat("mouthStretchLeft") + getCat("mouthStretchRight") + getCat("mouthPressLeft") + getCat("mouthPressRight")) / 4, 2.0)
+              tension:     G((getCat("eyeSquintLeft") + getCat("eyeSquintRight") + getCat("noseSneerLeft") + getCat("noseSneerRight")) / 4, 1.4),
+              sadCue:      G((getCat("eyeLookDownLeft") + getCat("eyeLookDownRight")) / 2 * 0.55 + getCat("mouthShrugLower") * 0.4, 1.7),
+              anxCue:      G((getCat("mouthStretchLeft") + getCat("mouthStretchRight") + getCat("mouthPressLeft") + getCat("mouthPressRight")) / 4, 1.8)
             };
             processBlendshapes(raw);
           }
@@ -1106,16 +1343,16 @@
 
       russellCtx.clearRect(0, 0, w, h);
 
-      russellCtx.fillStyle = "rgba(245, 158, 11, 0.06)";
+      russellCtx.fillStyle = "rgba(251, 191, 36, 0.05)";
       russellCtx.fillRect(cx, 0, cx, cy);
-      russellCtx.fillStyle = "rgba(244, 63, 94, 0.06)";
+      russellCtx.fillStyle = "rgba(251, 113, 133, 0.05)";
       russellCtx.fillRect(0, 0, cx, cy);
-      russellCtx.fillStyle = "rgba(56, 189, 248, 0.06)";
+      russellCtx.fillStyle = "rgba(56, 189, 248, 0.05)";
       russellCtx.fillRect(0, cy, cx, cy);
-      russellCtx.fillStyle = "rgba(16, 185, 129, 0.06)";
+      russellCtx.fillStyle = "rgba(52, 211, 153, 0.05)";
       russellCtx.fillRect(cx, cy, cx, cy);
 
-      russellCtx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+      russellCtx.strokeStyle = "rgba(148, 163, 184, 0.14)";
       russellCtx.lineWidth = 1;
       [0.33, 0.66, 1].forEach((rRatio) => {
         russellCtx.beginPath();
@@ -1123,7 +1360,7 @@
         russellCtx.stroke();
       });
 
-      russellCtx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      russellCtx.strokeStyle = "rgba(148, 163, 184, 0.28)";
       russellCtx.beginPath();
       russellCtx.moveTo(10, cy);
       russellCtx.lineTo(w - 10, cy);
@@ -1131,19 +1368,15 @@
       russellCtx.lineTo(cx, h - 10);
       russellCtx.stroke();
 
-      russellCtx.font = "600 10px 'Noto Sans KR', sans-serif";
+      russellCtx.font = "600 9.5px 'Noto Sans KR', sans-serif";
       russellCtx.fillStyle = "#fcd34d";
-      russellCtx.fillText("기쁨/활력", cx + 28, 24);
+      russellCtx.fillText("기쁨/활력", cx + 22, 22);
       russellCtx.fillStyle = "#fda4af";
-      russellCtx.fillText("긴장/분노", 16, 24);
+      russellCtx.fillText("긴장/분노", 14, 22);
       russellCtx.fillStyle = "#7dd3fc";
-      russellCtx.fillText("우울/피로", 16, h - 14);
+      russellCtx.fillText("우울/피로", 14, h - 13);
       russellCtx.fillStyle = "#6ee7b7";
-      russellCtx.fillText("평온/이완", cx + 28, h - 14);
-
-      russellCtx.fillStyle = "#94a3b8";
-      russellCtx.fillText("+Arousal", cx - 22, 12);
-      russellCtx.fillText("-Arousal", cx - 20, h - 4);
+      russellCtx.fillText("평온/이완", cx + 22, h - 13);
 
       if (state.trail.length > 1) {
         russellCtx.beginPath();
@@ -1153,7 +1386,7 @@
           if (idx === 0) russellCtx.moveTo(px, py);
           else russellCtx.lineTo(px, py);
         });
-        russellCtx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+        russellCtx.strokeStyle = "rgba(110, 231, 183, 0.6)";
         russellCtx.lineWidth = 2;
         russellCtx.stroke();
       }
@@ -1163,12 +1396,12 @@
 
       russellCtx.beginPath();
       russellCtx.arc(curX, curY, 9, 0, Math.PI * 2);
-      russellCtx.fillStyle = "rgba(56, 189, 248, 0.25)";
+      russellCtx.fillStyle = "rgba(110, 231, 183, 0.22)";
       russellCtx.fill();
 
       russellCtx.beginPath();
       russellCtx.arc(curX, curY, 4.5, 0, Math.PI * 2);
-      russellCtx.fillStyle = "#38bdf8";
+      russellCtx.fillStyle = "#34d399";
       russellCtx.fill();
       russellCtx.strokeStyle = "#ffffff";
       russellCtx.lineWidth = 1.5;
@@ -1202,16 +1435,16 @@
       const qLabel = document.getElementById("quadrantLabel");
       if (state.valence >= 0 && state.arousal >= 0) {
         qLabel.textContent = "제1사분면: 기쁨/활력 (+V, +A)";
-        qLabel.className = "text-sm font-bold text-amber-400";
+        qLabel.className = "text-xs sm:text-sm font-bold text-amber-300 mt-0.5";
       } else if (state.valence < 0 && state.arousal >= 0) {
         qLabel.textContent = "제2사분면: 긴장/분노 (-V, +A)";
-        qLabel.className = "text-sm font-bold text-rose-400";
+        qLabel.className = "text-xs sm:text-sm font-bold text-rose-400 mt-0.5";
       } else if (state.valence < 0 && state.arousal < 0) {
         qLabel.textContent = "제3사분면: 우울/피로 (-V, -A)";
-        qLabel.className = "text-sm font-bold text-sky-400";
+        qLabel.className = "text-xs sm:text-sm font-bold text-sky-400 mt-0.5";
       } else {
         qLabel.textContent = "제4사분면: 평온/이완 (+V, -A)";
-        qLabel.className = "text-sm font-bold text-emerald-400";
+        qLabel.className = "text-xs sm:text-sm font-bold text-emerald-400 mt-0.5";
       }
 
       drawRussellPlane();
@@ -1239,13 +1472,13 @@
 
       if (hasMaskingPositive && negativeFacial) {
         state.isIncongruent = true;
-        state.incongruenceReason = `표정은 '${state.currentEmotionLabel}(Valence ${state.valence.toFixed(2)})'이나 발화는 "${text}"로 방어적 긍정 표현을 사용하여 '괜찮은 척 가면 신호'가 탐지되었습니다.`;
+        state.incongruenceReason = `표정은 '${state.currentEmotionLabel}(V ${state.valence.toFixed(2)})'이나 발화는 "${text}"로 방어적 긍정 표현(가면 신호)이 탐지되었습니다.`;
       } else if (hasDistressText && positiveFacial) {
         state.isIncongruent = true;
-        state.incongruenceReason = `발화는 정서적 어려움을 호소하나 표정은 미소 상태(Valence +${state.valence.toFixed(2)})로, 감정을 웃음으로 감추는 불일치 신호가 감지되었습니다.`;
+        state.incongruenceReason = `발화는 정서적 어려움을 호소하나 표정은 미소(V +${state.valence.toFixed(2)})로 감정을 감추는 불일치 신호가 감지되었습니다.`;
       } else {
         state.isIncongruent = false;
-        state.incongruenceReason = "비언어적 표정(Valence)과 사용자 발화 텍스트의 정서 방향이 조화를 이루고 있습니다.";
+        state.incongruenceReason = "표정(Valence)과 사용자 발화의 정서 방향이 조화를 이루고 있습니다.";
       }
 
       updateIncongruenceBannerUI();
@@ -1260,20 +1493,20 @@
       const desc = document.getElementById("incongruenceDesc");
 
       if (state.isIncongruent) {
-        banner.className = "rounded-xl p-3 bg-amber-950/45 border border-amber-500/60 flex flex-wrap items-center justify-between gap-2 transition-colors duration-300";
+        banner.className = "rounded-2xl px-4 py-3 bg-amber-950/35 border border-amber-400/40 flex items-center justify-between gap-3 transition-colors duration-300";
         icon.textContent = "🚨";
-        title.textContent = "정서 불일치 감지 (Incongruent: 괜찮은 척 가면 신호)";
-        title.className = "text-xs sm:text-sm font-bold text-amber-300";
+        title.textContent = "정서 불일치 감지 (괜찮은 척 가면 신호)";
+        title.className = "text-xs font-bold text-amber-300 truncate";
         badge.textContent = "Late Fusion 불일치 포착";
-        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/25 text-rose-200 border border-rose-500/50";
+        badge.className = "hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-500/20 text-rose-200";
         desc.textContent = state.incongruenceReason;
       } else {
-        banner.className = "rounded-xl p-3 bg-emerald-950/35 border border-emerald-700/40 flex flex-wrap items-center justify-between gap-2 transition-colors duration-300";
+        banner.className = "rounded-2xl px-4 py-3 bg-emerald-950/25 border border-emerald-500/25 flex items-center justify-between gap-3 transition-colors duration-300";
         icon.textContent = "⚖️";
         title.textContent = "언어-비언어 정서 일치 (Congruent)";
-        title.className = "text-xs sm:text-sm font-bold text-emerald-300";
+        title.className = "text-xs font-bold text-emerald-300 truncate";
         badge.textContent = "Late Fusion 정상 동기화";
-        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        badge.className = "hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-300";
         desc.textContent = state.incongruenceReason;
       }
     }
@@ -1357,14 +1590,12 @@
         throw new Error("사용 가능한 generateContent 모델이 없습니다.");
       }
 
-      // 1순위: Gemini 4 Hydrogen 단독 최우선 매칭
       const preferred =
         models.find((m) => /hydrogen/i.test(m.name) || /hydrogen/i.test(m.displayName || "")) ||
         models.find((m) => /flash/i.test(m.name) && !/latest/i.test(m.name)) ||
         models.find((m) => /flash/i.test(m.name)) ||
         models[0];
 
-      // 2순위: API가 실제로 반환한 활성 Flash 계열 모델들을 전부 예비 후보로 저장
       const otherFlashModels = models
         .filter((m) => m.name !== preferred.name && /flash/i.test(m.name))
         .sort((a, b) => (/latest/i.test(b.name) ? 1 : 0) - (/latest/i.test(a.name) ? 1 : 0))
@@ -1390,25 +1621,25 @@
       if (sender === "user") {
         wrapper.className = "flex flex-col items-end";
         wrapper.innerHTML = `
-          <div class="text-[10px] font-mono-code text-slate-400 mb-1">${metaTag}</div>
-          <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-none px-3.5 py-2 max-w-[85%] text-xs sm:text-sm shadow">
+          <div class="text-[10px] font-mono-code text-slate-500 mb-1">${metaTag}</div>
+          <div class="bg-emerald-600/90 text-white rounded-2xl rounded-tr-none px-4 py-2.5 max-w-[82%] text-xs sm:text-sm">
             ${escapeHtml(text)}
           </div>
         `;
       } else {
-        wrapper.className = "flex items-start gap-2.5";
+        wrapper.className = "flex items-start gap-3";
         const isLocal = metaTag.includes("로컬");
         const tagStyle = isLocal
-          ? "bg-amber-950/70 text-amber-300 border border-amber-700/50"
-          : "bg-emerald-950/70 text-emerald-300 border border-emerald-700/50";
+          ? "bg-amber-400/10 text-amber-300 border border-amber-300/20"
+          : "bg-emerald-400/10 text-emerald-300 border border-emerald-400/20";
         wrapper.innerHTML = `
-          <div class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-xs font-bold text-amber-300 shrink-0 mt-0.5">
+          <div class="w-8 h-8 rounded-2xl bg-amber-400/15 border border-amber-300/25 flex items-center justify-center text-xs font-bold text-amber-300 shrink-0 mt-0.5">
             AI
           </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl rounded-tl-none px-3.5 py-2.5 max-w-[88%] shadow">
+          <div class="bg-[#181c26] border border-white/[0.06] rounded-2xl rounded-tl-none px-4 py-3 max-w-[86%]">
             <div class="flex flex-wrap items-center gap-2 mb-1">
               <span class="text-[11px] font-semibold text-amber-300">${state.activePersona}</span>
-              ${metaTag ? `<span class="text-[10px] px-1.5 py-0.5 rounded ${tagStyle}">${escapeHtml(metaTag)}</span>` : ""}
+              ${metaTag ? `<span class="text-[10px] px-2 py-0.5 rounded-full ${tagStyle}">${escapeHtml(metaTag)}</span>` : ""}
             </div>
             <div class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">${formatSimpleMarkdown(text)}</div>
           </div>
@@ -1452,7 +1683,6 @@
             await resolveGeminiModel(state.apiKey);
           }
 
-          // 1순위: Hydrogen + API에서 실제 조회된 활성 Flash 모델 전부 순차 시도
           const candidateModels = [
             { name: state.resolvedModelName, label: state.resolvedDisplayName },
             ...state.fallbackModels,
@@ -1460,7 +1690,6 @@
             { name: "models/gemini-flash-latest", label: "Gemini Flash Latest (대체)" }
           ];
 
-          // 중복 모델 제거
           const seen = new Set();
           const uniqueTargets = candidateModels.filter((t) => {
             if (!t.name || seen.has(t.name)) return false;
@@ -1498,7 +1727,6 @@
               });
             }
 
-            // 429(쿼터 초과), 404(미지원/종료), 400(신규 유저 제한) 시 다음 활성 모델로 자동 우회
             if (response.status === 429 || response.status === 404 || response.status === 400) {
               const errData = await response.json().catch(() => ({}));
               failReason = response.status === 429
@@ -1520,7 +1748,6 @@
             let data = await response.json();
             let replyText = extractText(data);
 
-            // 사고 토큰이 출력 한도를 다 써서 본문이 비면(MAX_TOKENS) 한도를 키워 1회 재시도
             if (!replyText && data?.candidates?.[0]?.finishReason === "MAX_TOKENS") {
               basePayload.generationConfig.maxOutputTokens = 8192;
               const retryRes = await fetch(url, {
@@ -1548,7 +1775,7 @@
 
       return {
         text: generateOfflineFallbackReply(userPrompt, toolType),
-        source: failReason ? `로컬 정서 엔진 (${failReason})` : "로컬 정서 엔진 (키 미입력)"
+        source: failReason ? `로컬 정서 엔진 (${failReason})` : "로컬 정서 엔진"
       };
     }
 
@@ -1565,7 +1792,7 @@
       }
 
       if (toolType === "breathing") {
-        return `상단에 **4-7-8 심박 안정 호흡 가이드**를 실행했습니다. 어깨의 힘을 툭 풀고 **4초간 코로 들이마시고 → 7초간 숨을 머금은 뒤 → 8초간 입으로 길게 내쉬어** 보세요. 세 번만 반복해도 높아진 긴장도(Arousal)가 한결 차분해집니다.`;
+        return `아래 **4-7-8 심박 안정 호흡 가이드**를 실행했습니다. 어깨의 힘을 툭 풀고 **4초간 코로 들이마시고 → 7초간 숨을 머금은 뒤 → 8초간 입으로 길게 내쉬어** 보세요. 세 번만 반복해도 높아진 긴장도(Arousal)가 한결 차분해집니다.`;
       }
 
       if (toolType === "diary") {
@@ -1591,7 +1818,7 @@
       evaluateIncongruence(cleaned);
       const vSign = state.valence >= 0 ? "+" : "";
       const aSign = state.arousal >= 0 ? "+" : "";
-      appendChatBubble("user", cleaned, `표정: ${state.currentEmotionLabel} | V:${vSign}${state.valence.toFixed(2)}, A:${aSign}${state.arousal.toFixed(2)}`);
+      appendChatBubble("user", cleaned, `${state.currentEmotionLabel} · V:${vSign}${state.valence.toFixed(2)} A:${aSign}${state.arousal.toFixed(2)}`);
 
       recordTimelinePoint(`대화(${state.isIncongruent ? "불일치" : "일치"})`);
 
@@ -1623,7 +1850,7 @@
             label: "Valence (긍정 ↔ 부정)",
             data: valenceSeries,
             borderColor: "#38bdf8",
-            backgroundColor: "rgba(56, 189, 248, 0.14)",
+            backgroundColor: "rgba(56, 189, 248, 0.12)",
             borderWidth: 2.5,
             pointRadius: 3.5,
             pointBackgroundColor: "#38bdf8",
@@ -1658,12 +1885,12 @@
           y: {
             min: -1.0,
             max: 1.0,
-            grid: { color: "rgba(148, 163, 184, 0.12)" },
-            ticks: { color: "#94a3b8", font: { size: 10 } }
+            grid: { color: "rgba(148, 163, 184, 0.08)" },
+            ticks: { color: "#64748b", font: { size: 10 } }
           },
           x: {
-            grid: { color: "rgba(148, 163, 184, 0.08)" },
-            ticks: { color: "#94a3b8", font: { size: 10 }, maxRotation: 0 }
+            grid: { color: "rgba(148, 163, 184, 0.05)" },
+            ticks: { color: "#64748b", font: { size: 10 }, maxRotation: 0 }
           }
         }
       }
@@ -1698,7 +1925,6 @@
       });
     }
 
-    // 정서 전환 도구 버튼 광클(연속 중복 호출) 방지
     let isToolBusy = false;
     async function runEmotionShiftTool(toolType) {
       if (isToolBusy) return;
@@ -1755,9 +1981,9 @@
       if (state.breathingInterval) clearInterval(state.breathingInterval);
 
       const phases = [
-        { name: "코로 천천히 들이마시기 (4초 들숨)", duration: 4 },
-        { name: "숨을 편안히 머금기 (7초 멈춤)", duration: 7 },
-        { name: "입으로 길게 내쉬기 (8초 날숨)", duration: 8 }
+        { name: "코로 천천히 들이마시기 (4초)", duration: 4 },
+        { name: "숨을 편안히 머금기 (7초)", duration: 7 },
+        { name: "입으로 길게 내쉬기 (8초)", duration: 8 }
       ];
       let pIdx = 0;
       let sec = phases[0].duration;
@@ -1787,27 +2013,37 @@
       const input = document.getElementById("apiKeyInput");
       const dot = document.getElementById("apiStatusDot");
       const text = document.getElementById("apiStatusText");
+      const hDot = document.getElementById("headerApiDot");
+      const hLabel = document.getElementById("headerApiLabel");
       input.value = state.apiKey;
 
       if (!state.apiKey) {
-        dot.className = "w-2 h-2 rounded-full bg-amber-400";
-        text.textContent = "오프라인 예비 응답 모드 (API 키 입력 대기)";
-        document.getElementById("chatbotHeaderTitle").textContent = "4. AI 공감 챗봇 (오프라인 예비 모드)";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+        text.textContent = "오프라인 예비 응답 모드";
+        hDot.className = "w-2 h-2 rounded-full bg-amber-400";
+        hLabel.textContent = "오프라인 모드";
+        document.getElementById("chatbotHeaderTitle").textContent = "4. AI 공감 챗봇";
         return;
       }
 
-      dot.className = "w-2 h-2 rounded-full bg-sky-400 animate-pulse";
-      text.textContent = "API 키 검증 및 Gemini 4 Hydrogen 연결 중...";
+      dot.className = "w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse";
+      text.textContent = "연결 확인 중...";
+      hDot.className = "w-2 h-2 rounded-full bg-sky-400 animate-pulse";
+      hLabel.textContent = "연결 중";
 
       try {
         await resolveGeminiModel(state.apiKey);
-        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-        text.textContent = `${state.resolvedDisplayName} 실시간 연동 활성 (고속 모드)`;
+        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        text.textContent = `${state.resolvedDisplayName} 연동됨`;
+        hDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        hLabel.textContent = state.resolvedDisplayName;
       } catch (err) {
         state.isApiVerified = false;
         state.resolvedModelName = "";
-        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-rose-500";
         text.textContent = `연결 실패: ${err.message}`;
+        hDot.className = "w-2 h-2 rounded-full bg-rose-500";
+        hLabel.textContent = "연결 오류";
       }
     }
 
@@ -1868,7 +2104,7 @@
       const arrow = document.getElementById("promptViewerArrow");
       const isHidden = panel.classList.contains("hidden");
       panel.classList.toggle("hidden");
-      arrow.textContent = isHidden ? "접기 ▲" : "펼치기 ▼";
+      arrow.textContent = isHidden ? "▲" : "▼";
     });
 
     document.querySelectorAll(".utterance-chip").forEach((chip) => {
@@ -1905,19 +2141,19 @@
     renderEmotionUI();
     recordTimelinePoint("초기 세션");
     state.animFrameId = requestAnimationFrame(renderVisionLoop);
-  
+
     /* =====================================================================
-       [모듈 6 구현부] 세션 정서 개입 리포트 (시작)
+       [모듈 6 구현부] 세션 정서 개입 리포트 + 채팅창 하단 미니 요약 동기화
        ===================================================================== */
     const RP = { t0: Date.now(), startV: null, startA: null, counts: { joy: 0, sad: 0, surprise: 0, anger: 0, anxiety: 0, calm: 0 }, incCount: 0, prevInc: false, toolCount: 0 };
-    const RP_COLORS = { joy: "#fbbf24", sad: "#60a5fa", surprise: "#f472b6", anger: "#f87171", anxiety: "#c084fc", calm: "#34d399" };
+    const RP_COLORS = { joy: "#fbbf24", sad: "#38bdf8", surprise: "#c084fc", anger: "#fb7185", anxiety: "#fb923c", calm: "#34d399" };
     const RP_KEYS = Object.keys(RP.counts);
     const rpEl = (id) => document.getElementById(id);
     const rpSign = (n) => (n >= 0 ? "+" : "") + n.toFixed(2);
     const rpDonut = new Chart(rpEl("rpDonut").getContext("2d"), {
       type: "doughnut",
-      data: { labels: RP_KEYS.map((k) => EMOTION_META[k].label), datasets: [{ data: RP_KEYS.map(() => 0), backgroundColor: RP_KEYS.map((k) => RP_COLORS[k]), borderColor: "#0a0f1d", borderWidth: 2 }] },
-      options: { responsive: true, maintainAspectRatio: false, animation: false, cutout: "58%", plugins: { legend: { position: "right", labels: { color: "#cbd5e1", boxWidth: 10, font: { size: 10 } } } } }
+      data: { labels: RP_KEYS.map((k) => EMOTION_META[k].label), datasets: [{ data: RP_KEYS.map(() => 0), backgroundColor: RP_KEYS.map((k) => RP_COLORS[k]), borderColor: "#0f1218", borderWidth: 2 }] },
+      options: { responsive: true, maintainAspectRatio: false, animation: false, cutout: "62%", plugins: { legend: { position: "right", labels: { color: "#cbd5e1", boxWidth: 10, font: { size: 11 } } } } }
     });
     document.addEventListener("click", (e) => { if (e.target.closest(".tool-btn")) RP.toolCount++; });
 
@@ -1935,11 +2171,21 @@
       if (state.isIncongruent && !RP.prevInc) RP.incCount++;
       RP.prevInc = state.isIncongruent;
       const sec = Math.floor((Date.now() - RP.t0) / 1000);
-      rpEl("rpTime").textContent = String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+      const timeStr = String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+      const dV = state.valence - RP.startV, dA = state.arousal - RP.startA;
+
+      rpEl("rpTime").textContent = timeStr;
       rpEl("rpChat").textContent = document.querySelectorAll("#chatMessagesContainer .rounded-tr-none").length;
       rpEl("rpInc").textContent = RP.incCount;
       rpEl("rpTool").textContent = RP.toolCount;
-      const dV = state.valence - RP.startV, dA = state.arousal - RP.startA;
+
+      // 채팅창 하단 미니 요약 바 실시간 동기화
+      rpEl("miniRpTime").textContent = timeStr;
+      rpEl("miniRpInc").textContent = RP.incCount;
+      const miniDeltaEl = rpEl("miniRpDeltaV");
+      miniDeltaEl.textContent = `Δ ${rpSign(dV)}`;
+      miniDeltaEl.className = `font-mono-code ${dV >= 0 ? "text-emerald-300" : "text-rose-400"}`;
+
       rpEl("rpV").innerHTML = `${rpSign(RP.startV)} → ${rpSign(state.valence)} <b class="${dV >= 0 ? "text-emerald-400" : "text-rose-400"}">(Δ ${rpSign(dV)})</b>`;
       rpEl("rpA").innerHTML = `${rpSign(RP.startA)} → ${rpSign(state.arousal)} <b class="${dA <= 0 ? "text-emerald-400" : "text-amber-400"}">(Δ ${rpSign(dA)})</b>`;
       rpDonut.data.datasets[0].data = RP_KEYS.map((k) => RP.counts[k]);
@@ -1960,7 +2206,6 @@
     });
     setInterval(rpTick, 1000);
     rpTick();
-    /* [모듈 6 구현부] 끝 ===================================================== */
   </script>
 </body>
 </html>
